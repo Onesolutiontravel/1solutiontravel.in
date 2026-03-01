@@ -1,0 +1,62 @@
+/* 
+ * Splash Screen Styles
+ * Simple, clean splash screen with white background and company logo
+ */
+
+.splash-screen {
+   position: fixed;
+   top: 0;
+   left: 0;
+   width: 100vw;
+   height: 100vh;
+   height: 100dvh;
+   /* Dynamic viewport height for mobile browsers */
+   background-color: #ffffff;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   z-index: 999999;
+   /* Highest z-index to stay above all components including WhatsApp button */
+   overflow: hidden;
+   pointer-events: all;
+}
+
+.splash-logo {
+   width: 200px;
+   height: auto;
+   max-width: 70vw;
+   object-fit: contain;
+   user-select: none;
+   -webkit-user-select: none;
+   -webkit-user-drag: none;
+   -webkit-touch-callout: none;
+}
+
+/* Prevent scroll and content shift during splash */
+body.splash-active {
+   overflow: hidden !important;
+   position: fixed !important;
+   width: 100% !important;
+   height: 100vh !important;
+   top: 0 !important;
+   left: 0 !important;
+   overscroll-behavior: none !important;
+   touch-action: none !important;
+}
+
+/* Also prevent scroll on root element */
+html.splash-active {
+   overflow: hidden !important;
+   height: 100% !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+   .splash-screen,
+   .splash-logo,
+   .splash-loader {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+   }
+}

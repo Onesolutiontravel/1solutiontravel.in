@@ -1,0 +1,16 @@
+export { default as Home } from './Home';
+export { default as AboutUs } from './AboutUs';
+export { default as ContactUs } from './ContactUs';
+export { default as Packagedetails } from './Packagedetails';
+export { default as Packages } from './Packages';
+export { default as Services } from './Services';
+export { default as FlightBooking } from './FlightBooking';
+export { default as CarBooking } from './CarBooking';
+export { default as BusBooking } from './BusBooking';
+export { default as TrainBooking } from './TrainBooking';
+export { default as HotelBooking } from './HotelBooking';
+export { default as Gallery } from './Gallery';
+export { default as PrivacyPolicy } from './PrivacyPolicy';
+export { default as TermsConditions } from './TermsConditions';
+export { default as NoRefundPolicy } from './NoRefundPolicy';
+export { default as PaymentPage } from './PaymentPage';

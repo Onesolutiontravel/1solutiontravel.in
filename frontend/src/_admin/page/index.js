@@ -1,0 +1,15 @@
+export { default as Dashbord } from './Dashbord';
+export { default as AdminLogin } from './AdminLogin';
+export { default as AdminPackages } from './AdminPackages';
+export { default as AdminFlightBookings } from './AdminFlightBookings';
+export { default as AdminCarBookings } from './AdminCarBookings';
+export { default as AdminBusBookings } from './AdminBusBookings';
+export { default as AdminTrainBookings } from './AdminTrainBookings';
+export { default as AdminHotelBookings } from './AdminHotelBookings';
+export { default as AdminGallery } from './AdminGallery';
+export { default as AdminPackageRequests } from './AdminPackageRequests';
+export { default as AdminAffiliationReq } from './AdminAffiliationReq';
+export { default as AdminPhonesRequest } from './AdminPhoneSubmissions';
+export { default as AdminEnquiries } from './AdminEnquiries';
+export { default as AdminTripRequests } from './AdminTripRequests';
+export { default as AdminPaymentManagement } from './AdminPaymentManagement';

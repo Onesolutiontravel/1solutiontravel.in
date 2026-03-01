@@ -1,0 +1,88 @@
+/* Custom styling for react-phone-number-input */
+.phone-input-custom {
+   display: flex !important;
+   align-items: center;
+   gap: 0;
+   padding: 0 !important;
+   border: none !important;
+   border-radius: 0.5rem;
+   background: transparent !important;
+}
+
+.phone-input-custom:focus-within {
+   outline: none;
+}
+
+.phone-input-custom .PhoneInputCountry {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.75rem;
+   padding-right: 0.75rem;
+   border-right: 1px solid hsl(var(--border) / 0.5);
+   background: hsl(var(--muted) / 0.3);
+   height: 100%;
+}
+
+.phone-input-custom .PhoneInputCountryIcon {
+   width: 1.5rem;
+   height: 1rem;
+   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+   border-radius: 2px;
+}
+
+.phone-input-custom .PhoneInputCountrySelect {
+   font-size: 0.875rem;
+   font-weight: 600;
+   background: transparent;
+   border: none;
+   outline: none;
+   cursor: pointer;
+   padding: 0.25rem 0.5rem;
+   min-width: 3.5rem;
+   color: hsl(var(--foreground));
+}
+
+.phone-input-custom .PhoneInputCountrySelect:hover {
+   background: hsl(var(--muted));
+   border-radius: 0.25rem;
+}
+
+.phone-input-custom .PhoneInputCountrySelect option {
+   background: hsl(var(--background));
+   color: hsl(var(--foreground));
+   padding: 0.5rem;
+}
+
+.phone-input-custom .PhoneInputInput {
+   flex: 1;
+   font-size: 0.875rem;
+   background: transparent;
+   border: none;
+   outline: none;
+   width: 100%;
+   padding: 0.75rem 1rem;
+}
+
+.phone-input-custom .PhoneInputInput::placeholder {
+   color: hsl(var(--muted-foreground));
+}
+
+/* Dark mode support */
+.dark .phone-input-custom .PhoneInputCountry {
+   background: hsl(var(--muted) / 0.2);
+   border-right-color: hsl(var(--border) / 0.3);
+}
+
+.dark .phone-input-custom .PhoneInputCountrySelect {
+   color: hsl(var(--foreground));
+}
+
+.dark .phone-input-custom .PhoneInputInput {
+   color: hsl(var(--foreground));
+}
+
+.dark .phone-input-custom .PhoneInputCountrySelect option {
+   background: hsl(var(--background));
+   color: hsl(var(--foreground));
+}
