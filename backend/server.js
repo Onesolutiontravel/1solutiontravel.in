@@ -80,6 +80,10 @@ app.use(
          : function (origin, callback) {
             const allowedOrigins = [
                process.env.CLIENT_URL || 'http://localhost:5173',
+               'https://1solutiontravel.in',
+               'https://www.1solutiontravel.in',
+               'https://1solutiontravel.com',
+               'https://www.1solutiontravel.com',
             ];
 
             // Allow requests with no origin (mobile apps, curl, etc.)

@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Environment files (secrets must NEVER be in the image)
+.env
+.env.*
+!.env.example
+
+# Development files
+nodemon.json
+.prettierrc
+.prettierignore
+
+# Documentation
+docs/
+*.md
+
+# Git
+.git/
+.gitignore
+
+# Vercel (not needed in Docker)
+vercel.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Docker files themselves
+Dockerfile
+docker-compose*.yml
+nginx/
