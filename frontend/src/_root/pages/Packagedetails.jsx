@@ -22,6 +22,8 @@ import { format } from 'date-fns';
 import { useAuth } from '@/context';
 import { useSubmitPackageRequest } from '@/hooks/mutations/packageRequestMutation';
 import { toast } from 'sonner';
+import { SEOHead } from '@/components';
+import { getTouristTripSchema } from '@/utils/seo';
 
 const Packagedetails = () => {
   const { id } = useParams();
@@ -123,6 +125,25 @@ const Packagedetails = () => {
 
   return (
     <div className='min-h-screen bg-white dark:bg-black relative'>
+      {/* Dynamic SEO */}
+      {packageData && (
+        <SEOHead
+          title={packageData.title}
+          description={packageData.description?.substring(0, 155)}
+          canonical={`https://1solutiontravel.com/packages/${id}`}
+          ogImage={packageData.images?.[0]}
+          ogType='product'
+          jsonLd={[getTouristTripSchema(packageData)]}
+        />
+      )}
+      {!packageData && !isLoading && (
+        <SEOHead
+          title='Package Details'
+          description='View travel package details, itinerary, pricing, and book your dream trip with 1solutiontravel.'
+          noindex={true}
+        />
+      )}
+
       {/* Loading State */}
       {isLoading && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-white/80 dark:bg-black/80 backdrop-blur-sm'>

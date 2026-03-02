@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useLoginUser } from '@/hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/react-query/QueryKeys';
@@ -19,7 +20,9 @@ import { QUERY_KEYS } from '@/lib/react-query/QueryKeys';
  */
 const LoginForm = ({ onClose }) => {
    const navigate = useNavigate();
+   const location = useLocation();
    const queryClient = useQueryClient();
+   const [showPassword, setShowPassword] = useState(false);
    const [formData, setFormData] = useState({
       email: '', // Changed from emailOrPhone to email only
       password: '',
@@ -35,10 +38,12 @@ const LoginForm = ({ onClose }) => {
             // Invalidate current user query to refetch user data
             queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_CURRENT_USER] });
 
-            // Close dialog
-            onClose();
+            // Redirect back to the page that required login (e.g. /profile),
+            // or fall back to home
+            const redirectTo = location.state?.from?.pathname || '/';
+            navigate(redirectTo);
 
-            // Reload page to update app state
+            // Reload so the auth cookie is picked up by the full app
             setTimeout(() => {
                window.location.reload();
             }, 500);
@@ -128,16 +133,26 @@ const LoginForm = ({ onClose }) => {
                <label htmlFor='login-password' className='text-sm font-bold'>
                   Password
                </label>
-               <input
-                  id='login-password'
-                  name='password'
-                  type='password'
-                  placeholder='Enter your password'
-                  className='w-full px-4 py-3 text-sm border rounded-lg outline-none focus:ring-2 focus:ring-ring'
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  autoComplete='current-password'
-               />
+               <div className='relative'>
+                  <input
+                     id='login-password'
+                     name='password'
+                     type={showPassword ? 'text' : 'password'}
+                     placeholder='Enter your password'
+                     className='w-full px-4 py-3 pr-11 text-sm border rounded-lg outline-none focus:ring-2 focus:ring-ring'
+                     value={formData.password}
+                     onChange={handleInputChange}
+                     autoComplete='current-password'
+                  />
+                  <button
+                     type='button'
+                     tabIndex={-1}
+                     onClick={() => setShowPassword(v => !v)}
+                     className='absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors'
+                  >
+                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+               </div>
             </div>
 
             {/* Terms and Conditions Checkbox */}
@@ -150,17 +165,17 @@ const LoginForm = ({ onClose }) => {
                />
                <label htmlFor='login-terms' className='text-xs text-muted-foreground leading-relaxed'>
                   I agree to the{' '}
-                  <a href='#' className='text-primary hover:underline'>
+                  <Link to='/privacy-policy' className='text-primary hover:underline'>
                      Privacy Policy
-                  </a>
+                  </Link>
                   ,{' '}
-                  <a href='#' className='text-primary hover:underline'>
+                  <Link to='/terms-conditions' className='text-primary hover:underline'>
                      User Agreement
-                  </a>{' '}
+                  </Link>{' '}
                   and{' '}
-                  <a href='#' className='text-primary hover:underline'>
+                  <Link to='/terms-conditions' className='text-primary hover:underline'>
                      Terms & Conditions
-                  </a>
+                  </Link>
                </label>
             </div>
 

@@ -1,10 +1,17 @@
 import React from 'react'
 import { Car } from 'lucide-react'
 import CarBookingForm from '@/components/booking/CarBookingForm'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const CarBooking = () => {
    return (
       <div className='min-h-screen'>
+         <SEOHead
+            title={PAGE_SEO['/car-booking'].title}
+            description={PAGE_SEO['/car-booking'].description}
+            canonical='https://1solutiontravel.com/car-booking'
+         />
          {/* Hero Section */}
          <section className='relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden'>
             {/* Background Image */}

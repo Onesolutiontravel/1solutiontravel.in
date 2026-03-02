@@ -1,10 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LoginForm from '@/components/LoginForm';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 const LoginPage = () => {
    return (
       <div className='p-6 md:p-8 lg:p-12'>
+         <SEOHead title={PAGE_SEO['/login'].title} description={PAGE_SEO['/login'].description} noindex={true} />
          {/* Header */}
          <div className='mb-6'>
             <h1 className='text-2xl md:text-3xl font-bold text-foreground mb-2'>

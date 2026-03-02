@@ -148,16 +148,16 @@ export default function SearchDropdown() {
       <div ref={containerRef} className="relative w-full">
          {/* ═══════ DESKTOP SEARCH BAR ═══════ */}
          <div
-            className="hidden lg:flex w-full rounded-full shadow-xl dark:shadow-2xl bg-gradient-to-r from-white/25 via-white/20 to-white/25 dark:from-green-950/25 dark:via-green-950/20 dark:to-green-950/25 backdrop-blur-xl backdrop-saturate-150 border border-green-200/50 dark:border-green-700/40 items-center transition-all duration-300 group"
+            className="hidden lg:flex w-full rounded-full shadow-2xl bg-gradient-to-r from-green-950/40 via-black/35 to-green-950/40 backdrop-blur-xl backdrop-saturate-150 border border-green-700/40 items-center transition-all duration-300 group"
             style={open ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomColor: 'transparent' } : undefined}
          >
             <div className="flex flex-[2] items-center space-x-3 px-7 py-5">
-               <MapPin className="w-6 h-6 text-gray-700 dark:text-white/80 flex-shrink-0" />
+               <MapPin className="w-6 h-6 text-white/80 flex-shrink-0" />
                <input
                   ref={inputRef}
                   type="text"
                   placeholder="Where do you want to go?"
-                  className="flex-1 bg-transparent border-none outline-none text-lg font-semibold text-gray-600 dark:text-white/70 placeholder:text-gray-600 dark:placeholder:text-white/70 font-body"
+                  className="flex-1 bg-transparent border-none outline-none text-lg font-semibold text-white/90 placeholder:text-white/50 font-body"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={handleInputFocus}
@@ -166,7 +166,7 @@ export default function SearchDropdown() {
                {searchQuery && (
                   <button
                      onClick={() => setSearchQuery("")}
-                     className="p-1 rounded-full hover:bg-green-100/50 dark:hover:bg-green-900/30 transition-colors text-gray-500 dark:text-white/60 hover:text-gray-700 dark:hover:text-white/90"
+                     className="p-1 rounded-full hover:bg-green-900/40 transition-colors text-white/60 hover:text-white/90"
                      aria-label="Clear search"
                   >
                      <X className="w-4 h-4" />
@@ -175,24 +175,24 @@ export default function SearchDropdown() {
             </div>
 
             <div className="flex items-center">
-               <div className="w-px h-10 bg-green-300 dark:bg-green-700/40" />
+               <div className="w-px h-10 bg-green-700/40" />
             </div>
 
             <div className="flex flex-1 items-center px-7 py-5 gap-4">
                <div className="flex-1">
-                  <label className="block text-sm text-gray-600 dark:text-white/70 leading-none font-light mb-2">
+                  <label className="block text-sm text-white/60 leading-none font-light mb-2">
                      Category
                   </label>
                   <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-                     <SelectTrigger className="h-9 border-0 bg-transparent dark:bg-green-900/20 focus:ring-0 focus:ring-offset-0 p-0 text-lg font-semibold text-gray-600 dark:text-white/70">
+                     <SelectTrigger className="h-9 border-0 bg-transparent focus:ring-0 focus:ring-offset-0 p-0 text-lg font-semibold text-white/90 [&>span]:text-white/90 [&_svg]:text-white/60">
                         <SelectValue />
                      </SelectTrigger>
-                     <SelectContent className="rounded-xl border-green-200/50 dark:border-green-700/40 bg-white/98 dark:bg-neutral-900/98 backdrop-blur-xl shadow-2xl">
+                     <SelectContent className="rounded-xl border-green-700/40 bg-neutral-900/98 backdrop-blur-xl shadow-2xl">
                         {PACKAGE_CATEGORIES.map((category) => (
                            <SelectItem
                               key={category}
                               value={category}
-                              className="rounded-lg cursor-pointer hover:bg-green-50 dark:hover:bg-green-950/50 focus:bg-green-50 dark:focus:bg-green-950/50 transition-colors"
+                              className="rounded-lg cursor-pointer text-white/80 hover:bg-green-950/60 focus:bg-green-950/60 transition-colors"
                            >
                               {category}
                            </SelectItem>
@@ -203,7 +203,7 @@ export default function SearchDropdown() {
                <button
                   type="button"
                   onClick={handleViewAll}
-                  className="h-14 w-14 rounded-full bg-green-600/80 hover:bg-green-700/90 dark:bg-green-700/70 dark:hover:bg-green-600/80 backdrop-blur-sm border border-green-500/40 dark:border-green-600/40 flex items-center justify-center text-white transition-all shadow-lg flex-shrink-0"
+                  className="h-14 w-14 rounded-full bg-green-600 hover:bg-green-500 backdrop-blur-sm border border-green-500/50 flex items-center justify-center text-white transition-all shadow-lg flex-shrink-0"
                   aria-label="Search packages"
                >
                   <Search className="h-5 w-5" />
@@ -212,14 +212,14 @@ export default function SearchDropdown() {
          </div>
 
          {/* ═══════ MOBILE SEARCH BAR ═══════ */}
-         <div className="flex lg:hidden w-full bg-gradient-to-r from-white/30 via-white/25 to-white/30 dark:from-green-950/30 dark:via-green-950/25 dark:to-green-950/30 backdrop-blur-xl backdrop-saturate-150 border border-green-200/50 dark:border-green-700/40 rounded-xl items-center p-1.5 shadow-xl transition-all duration-300">
-            <div className="p-2 text-gray-700 dark:text-white/80">
+         <div className="flex lg:hidden w-full bg-gradient-to-r from-green-950/40 via-black/35 to-green-950/40 backdrop-blur-xl backdrop-saturate-150 border border-green-700/40 rounded-xl items-center p-1.5 shadow-xl transition-all duration-300">
+            <div className="p-2 text-white/80">
                <Search className="w-5 h-5" />
             </div>
             <input
                type="text"
                placeholder="Where do you want to go?"
-               className="flex-1 bg-transparent border-none outline-none text-sm text-gray-600 dark:text-white/70 placeholder:text-gray-600 dark:placeholder:text-white/70 font-body py-2"
+               className="flex-1 bg-transparent border-none outline-none text-sm text-white/90 placeholder:text-white/50 font-body py-2"
                value={searchQuery}
                onChange={(e) => setSearchQuery(e.target.value)}
                onFocus={handleInputFocus}
@@ -228,7 +228,7 @@ export default function SearchDropdown() {
             {searchQuery && (
                <button
                   onClick={() => setSearchQuery("")}
-                  className="p-1.5 rounded-full hover:bg-green-100/50 dark:hover:bg-green-900/30 transition-colors text-gray-500 dark:text-white/60"
+                  className="p-1.5 rounded-full hover:bg-green-900/40 transition-colors text-white/60"
                   aria-label="Clear search"
                >
                   <X className="w-3.5 h-3.5" />
@@ -237,7 +237,7 @@ export default function SearchDropdown() {
             <button
                type="button"
                onClick={handleViewAll}
-               className="h-10 w-10 rounded-lg bg-green-600/80 dark:bg-green-700/70 backdrop-blur-sm border border-green-500/40 dark:border-green-600/40 flex items-center justify-center text-white flex-shrink-0"
+               className="h-10 w-10 rounded-lg bg-green-600 hover:bg-green-500 backdrop-blur-sm border border-green-500/50 flex items-center justify-center text-white flex-shrink-0"
                aria-label="Search packages"
             >
                <Search className="h-4 w-4" />
@@ -246,21 +246,21 @@ export default function SearchDropdown() {
 
          {/* ═══════ DROPDOWN RESULTS ═══════ */}
          {open && (
-            <div className="absolute left-0 right-0 top-full z-[9999] mt-0 lg:mt-0 rounded-b-2xl lg:rounded-b-3xl overflow-hidden shadow-2xl dark:shadow-black/40 border border-t-0 border-green-200/60 dark:border-green-700/40 bg-gradient-to-br from-white/98 via-white/96 to-green-50/95 dark:from-neutral-950/98 dark:via-neutral-950/96 dark:to-green-950/90 backdrop-blur-2xl backdrop-saturate-150 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="absolute left-0 right-0 top-full z-[9999] mt-0 lg:mt-0 rounded-b-2xl lg:rounded-b-3xl overflow-hidden shadow-2xl shadow-black/40 border border-t-0 border-green-700/40 bg-gradient-to-br from-neutral-950/98 via-neutral-950/96 to-green-950/90 backdrop-blur-2xl backdrop-saturate-150 animate-in fade-in slide-in-from-top-2 duration-200">
                {/* ─── Results Body ─── */}
                <div className="max-h-[50vh] overflow-y-auto overscroll-contain">
                   {isLoading || isSearching ? (
-                     <div className="flex items-center justify-center gap-3 py-10 text-muted-foreground">
-                        <Loader2 className="w-5 h-5 animate-spin text-green-600 dark:text-green-500" />
+                     <div className="flex items-center justify-center gap-3 py-10 text-white/50">
+                        <Loader2 className="w-5 h-5 animate-spin text-green-400" />
                         <span className="text-sm">Searching packages...</span>
                      </div>
                   ) : searchResults.length === 0 ? (
                      <div className="flex flex-col items-center justify-center py-10 text-center px-6">
-                        <MapPin className="w-8 h-8 text-muted-foreground/40 mb-2" />
-                        <p className="text-foreground font-medium text-sm mb-0.5">
+                        <MapPin className="w-8 h-8 text-white/25 mb-2" />
+                        <p className="text-white/90 font-medium text-sm mb-0.5">
                            No packages found
                         </p>
-                        <p className="text-xs text-muted-foreground max-w-xs">
+                        <p className="text-xs text-white/50 max-w-xs">
                            {debouncedSearch
                               ? `No results for "${debouncedSearch}". Try a different term.`
                               : "No packages available right now."}
@@ -270,7 +270,7 @@ export default function SearchDropdown() {
                      <div className="p-2 sm:p-3">
                         {/* Result count */}
                         <div className="px-3 pb-2 flex items-center justify-between">
-                           <p className="text-xs text-muted-foreground">
+                           <p className="text-xs text-white/50">
                               {totalPackages}{" "}
                               {totalPackages === 1 ? "package" : "packages"} found
                               {debouncedSearch && (
@@ -280,7 +280,7 @@ export default function SearchDropdown() {
                               )}
                            </p>
                            {isFetching && !isLoading && (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-green-600 dark:text-green-500" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-green-400" />
                            )}
                         </div>
 
@@ -289,7 +289,7 @@ export default function SearchDropdown() {
                            <button
                               key={pkg._id}
                               onClick={() => handlePackageClick(pkg._id)}
-                              className="flex items-center gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-xl hover:bg-gradient-to-r hover:from-green-50/60 hover:via-green-50/40 hover:to-green-50/60 dark:hover:from-green-950/50 dark:hover:via-green-950/30 dark:hover:to-green-950/50 hover:backdrop-blur-sm transition-all duration-200 cursor-pointer group text-left w-full hover:shadow-md"
+                              className="flex items-center gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-xl hover:bg-gradient-to-r hover:from-green-950/50 hover:via-green-950/30 hover:to-green-950/50 hover:backdrop-blur-sm transition-all duration-200 cursor-pointer group text-left w-full hover:shadow-md"
                            >
                               <img
                                  src={
@@ -304,14 +304,14 @@ export default function SearchDropdown() {
                                  loading="lazy"
                               />
                               <div className="flex-1 min-w-0">
-                                 <h4 className="text-foreground font-medium group-hover:text-primary transition-colors truncate text-sm">
+                                 <h4 className="text-white/90 font-medium group-hover:text-green-400 transition-colors truncate text-sm">
                                     {pkg.title || "Untitled Package"}
                                  </h4>
-                                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5 flex-wrap">
+                                 <div className="flex items-center gap-1.5 text-xs text-white/50 mt-0.5 flex-wrap">
                                     {pkg.category && (
                                        <>
                                           <span className="truncate">{pkg.category}</span>
-                                          {pkg.duration && <span className="text-border">•</span>}
+                                          {pkg.duration && <span className="text-white/25">•</span>}
                                        </>
                                     )}
                                     {pkg.duration && (
@@ -322,21 +322,21 @@ export default function SearchDropdown() {
                                  </div>
                                  {pkg.highlights && pkg.highlights.length > 0 && (
                                     <div className="flex items-center gap-1 mt-0.5">
-                                       <MapPin className="w-3 h-3 flex-shrink-0 text-green-600 dark:text-green-500" />
-                                       <span className="text-[10px] text-muted-foreground truncate">
+                                       <MapPin className="w-3 h-3 flex-shrink-0 text-green-400" />
+                                       <span className="text-[10px] text-white/50 truncate">
                                           {pkg.highlights[0]}
                                        </span>
                                     </div>
                                  )}
                               </div>
                               <div className="text-right flex-shrink-0">
-                                 <span className="text-primary font-bold text-sm">
+                                 <span className="text-green-400 font-bold text-sm">
                                     {pkg.startingPrice != null && pkg.startingPrice > 0
                                        ? `₹${pkg.startingPrice.toLocaleString("en-IN")}`
                                        : "Contact"}
                                  </span>
                                  {pkg.startingPrice != null && pkg.startingPrice > 0 && (
-                                    <p className="text-[10px] text-muted-foreground">per person</p>
+                                    <p className="text-[10px] text-white/40">per person</p>
                                  )}
                               </div>
                            </button>
@@ -346,10 +346,10 @@ export default function SearchDropdown() {
                </div>
 
                {/* ─── Footer: View All ─── */}
-               <div className="border-t border-green-100/70 dark:border-green-900/50 px-4 sm:px-5 py-2.5 flex items-center justify-end bg-gradient-to-r from-green-50/60 via-white/40 to-green-50/60 dark:from-green-950/40 dark:via-neutral-950/30 dark:to-green-950/40 backdrop-blur-sm">
+               <div className="border-t border-green-900/50 px-4 sm:px-5 py-2.5 flex items-center justify-end bg-gradient-to-r from-green-950/40 via-neutral-950/30 to-green-950/40 backdrop-blur-sm">
                   <button
                      onClick={handleViewAll}
-                     className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                     className="inline-flex items-center gap-1.5 text-sm font-medium text-green-400 hover:text-green-300 transition-colors"
                   >
                      View all packages
                      <ChevronRight className="w-4 h-4" />

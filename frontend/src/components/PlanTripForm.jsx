@@ -120,9 +120,9 @@ const PlanTripForm = ({ open, onOpenChange }) => {
 
    return (
       <Dialog open={open} onOpenChange={handleClose}>
-         <DialogContent className="sm:max-w-2xl h-[90vh] max-h-[90vh] p-0 overflow-hidden gap-0 bg-white dark:bg-neutral-900">
+         <DialogContent className="sm:max-w-2xl h-[90vh] max-h-[90vh] p-0 overflow-hidden gap-0 bg-green-50 dark:bg-neutral-950 border border-green-200 dark:border-green-900 shadow-xl">
             <div className="h-full w-full flex flex-col overflow-hidden">
-               <DialogHeader className="px-8 pt-8 pb-6 border-b border-neutral-200 dark:border-neutral-800 flex-shrink-0 bg-neutral-50 dark:bg-neutral-900/50">
+               <DialogHeader className="px-8 pt-8 pb-6 border-b border-green-200 dark:border-green-900 flex-shrink-0 bg-green-100 dark:bg-green-950">
                   <DialogTitle className="text-2xl font-bold">
                      Plan Your Trip
                   </DialogTitle>

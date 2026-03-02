@@ -14,7 +14,7 @@ set -euo pipefail
 
 DOMAIN="1solutiontravel.com"
 DEPLOY_DIR="/opt/1solutiontravel"
-DOCKER_HUB_USER="buddhadebkoner"
+DOCKER_HUB_USER="onesolutiontravel"
 
 echo "============================================"
 echo " 1solutiontravel.com — EC2 Setup"

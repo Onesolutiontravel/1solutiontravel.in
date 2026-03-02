@@ -37,6 +37,32 @@ const adminSchema = new mongoose.Schema(
          type: String,
          select: false,
       },
+      otp: {
+         type: String,
+         select: false,
+      },
+      otpExpiry: {
+         type: Date,
+         select: false,
+      },
+      otpAttempts: {
+         type: Number,
+         default: 0,
+         select: false,
+      },
+      lastOTPSent: {
+         type: Date,
+         select: false,
+      },
+      otpRequestCount: {
+         type: Number,
+         default: 0,
+         select: false,
+      },
+      otpRequestsResetAt: {
+         type: Date,
+         select: false,
+      },
    },
    {
       timestamps: true,
@@ -92,6 +118,65 @@ adminSchema.methods.saveAccessToken = async function () {
    return token;
 };
 
+// Method to generate OTP
+adminSchema.methods.generateOTP = function () {
+   const otp = Math.floor(100000 + Math.random() * 900000).toString();
+   this.otp = otp;
+   this.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+   return otp;
+};
+
+// Method to verify OTP
+adminSchema.methods.verifyOTP = function (candidateOTP) {
+   if (!this.otp || !this.otpExpiry) return false;
+   if (new Date() > this.otpExpiry) return false; // Expired
+   return this.otp === candidateOTP;
+};
+
+// Method to clear OTP
+adminSchema.methods.clearOTP = async function () {
+   this.otp = undefined;
+   this.otpExpiry = undefined;
+   await this.save();
+};
+
+// Check if admin can request OTP (rate limiting: 5 per hour)
+adminSchema.methods.canRequestOTP = function () {
+   const now = new Date();
+   if (!this.otpRequestsResetAt || now > this.otpRequestsResetAt) {
+      return { allowed: true };
+   }
+   if (this.otpRequestCount < 5) {
+      return { allowed: true };
+   }
+   const timeRemaining = Math.ceil((this.otpRequestsResetAt - now) / 60000);
+   return {
+      allowed: false,
+      timeRemaining,
+      message: `OTP request limit reached. Try again in ${timeRemaining} minute(s)`,
+   };
+};
+
+// Increment OTP request counter
+adminSchema.methods.incrementOTPRequest = function () {
+   const now = new Date();
+   if (!this.otpRequestsResetAt || now > this.otpRequestsResetAt) {
+      this.otpRequestCount = 1;
+      this.otpRequestsResetAt = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour
+   } else {
+      this.otpRequestCount += 1;
+   }
+   this.lastOTPSent = now;
+};
+
+// Reset OTP attempt tracking
+adminSchema.methods.resetOTPAttempts = function () {
+   this.otpAttempts = 0;
+   this.otpRequestCount = 0;
+   this.otpRequestsResetAt = undefined;
+   this.lastOTPSent = undefined;
+};
+
 // Virtual for adminId (using _id)
 adminSchema.virtual('adminId').get(function () {
    return this._id.toHexString();
@@ -104,6 +189,12 @@ adminSchema.set('toJSON', {
       ret.adminId = ret._id;
       delete ret.password;
       delete ret.accessToken;
+      delete ret.otp;
+      delete ret.otpExpiry;
+      delete ret.otpAttempts;
+      delete ret.lastOTPSent;
+      delete ret.otpRequestCount;
+      delete ret.otpRequestsResetAt;
       delete ret.__v;
       return ret;
    },

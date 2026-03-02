@@ -2,8 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/react-query/QueryKeys';
 import {
    adminLogin,
+   adminVerifyOTP,
+   adminResendOTP,
    adminLogout,
    changeAdminPassword,
+   adminForgotPassword,
+   adminResetPassword,
    adminDeletePackage,
    adminBulkDeletePackages,
    adminBulkDeleteFlightBookings,
@@ -56,6 +60,57 @@ export const useAdminLogin = (options = {}) => {
 };
 
 /**
+ * Admin verify OTP mutation hook (2FA step 2)
+ * @param {Object} options - Mutation options (onSuccess, onError, etc.)
+ * @returns {Object} Mutation object
+ */
+export const useAdminVerifyOTP = (options = {}) => {
+   const queryClient = useQueryClient();
+
+   return useMutation({
+      mutationKey: [QUERY_KEYS.ADMIN_VERIFY_OTP],
+      mutationFn: adminVerifyOTP,
+      onSuccess: (data, variables, context) => {
+         // Invalidate admin profile after successful OTP verification
+         queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GET_ADMIN_PROFILE] });
+
+         if (options.onSuccess) {
+            options.onSuccess(data, variables, context);
+         }
+      },
+      onError: (error, variables, context) => {
+         if (options.onError) {
+            options.onError(error, variables, context);
+         }
+      },
+      ...options,
+   });
+};
+
+/**
+ * Admin resend OTP mutation hook
+ * @param {Object} options - Mutation options (onSuccess, onError, etc.)
+ * @returns {Object} Mutation object
+ */
+export const useAdminResendOTP = (options = {}) => {
+   return useMutation({
+      mutationKey: [QUERY_KEYS.ADMIN_RESEND_OTP],
+      mutationFn: adminResendOTP,
+      onSuccess: (data, variables, context) => {
+         if (options.onSuccess) {
+            options.onSuccess(data, variables, context);
+         }
+      },
+      onError: (error, variables, context) => {
+         if (options.onError) {
+            options.onError(error, variables, context);
+         }
+      },
+      ...options,
+   });
+};
+
+/**
  * Admin logout mutation hook
  * @param {Object} options - Mutation options (onSuccess, onError, etc.)
  * @returns {Object} Mutation object
@@ -92,6 +147,52 @@ export const useChangeAdminPassword = (options = {}) => {
    return useMutation({
       mutationKey: [QUERY_KEYS.CHANGE_ADMIN_PASSWORD],
       mutationFn: changeAdminPassword,
+      onSuccess: (data, variables, context) => {
+         if (options.onSuccess) {
+            options.onSuccess(data, variables, context);
+         }
+      },
+      onError: (error, variables, context) => {
+         if (options.onError) {
+            options.onError(error, variables, context);
+         }
+      },
+      ...options,
+   });
+};
+
+/**
+ * Admin forgot password mutation hook
+ * @param {Object} options - Mutation options (onSuccess, onError, etc.)
+ * @returns {Object} Mutation object
+ */
+export const useAdminForgotPassword = (options = {}) => {
+   return useMutation({
+      mutationKey: [QUERY_KEYS.ADMIN_FORGOT_PASSWORD],
+      mutationFn: adminForgotPassword,
+      onSuccess: (data, variables, context) => {
+         if (options.onSuccess) {
+            options.onSuccess(data, variables, context);
+         }
+      },
+      onError: (error, variables, context) => {
+         if (options.onError) {
+            options.onError(error, variables, context);
+         }
+      },
+      ...options,
+   });
+};
+
+/**
+ * Admin reset password mutation hook
+ * @param {Object} options - Mutation options (onSuccess, onError, etc.)
+ * @returns {Object} Mutation object
+ */
+export const useAdminResetPassword = (options = {}) => {
+   return useMutation({
+      mutationKey: [QUERY_KEYS.ADMIN_RESET_PASSWORD],
+      mutationFn: adminResetPassword,
       onSuccess: (data, variables, context) => {
          if (options.onSuccess) {
             options.onSuccess(data, variables, context);

@@ -1,9 +1,16 @@
 import React from 'react'
 import { XCircle } from 'lucide-react'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const NoRefundPolicy = () => {
    return (
       <div className='min-h-screen bg-gradient-to-b from-white to-neutral-50 dark:from-black dark:to-neutral-950'>
+         <SEOHead
+            title={PAGE_SEO['/refund-policy'].title}
+            description={PAGE_SEO['/refund-policy'].description}
+            canonical='https://1solutiontravel.com/refund-policy'
+         />
          {/* Hero Section */}
          <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
             <div

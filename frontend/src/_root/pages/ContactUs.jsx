@@ -5,6 +5,8 @@ import { submitEnquiry } from '@/services/enquiry'
 import PhoneInput from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import '@/components/phoneInput.css'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const ContactUs = () => {
   const [formData, setFormData] = useState({
@@ -130,6 +132,7 @@ const ContactUs = () => {
 
   return (
     <div className='min-h-screen bg-gradient-to-b from-white to-neutral-50 dark:from-black dark:to-neutral-950'>
+      <SEOHead title={PAGE_SEO['/contact-us'].title} description={PAGE_SEO['/contact-us'].description} canonical='https://1solutiontravel.com/contact-us' />
       {/* Hero Section */}
       <section className='relative h-[40vh] min-h-[350px] flex items-center justify-center overflow-hidden pt-16'>
         <div

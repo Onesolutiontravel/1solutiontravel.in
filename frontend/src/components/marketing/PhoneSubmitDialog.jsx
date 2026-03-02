@@ -49,7 +49,7 @@ const PhoneSubmitDialog = ({
 
    return (
       <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-         <DialogContent className="sm:max-w-md">
+         <DialogContent className="sm:max-w-md bg-green-50 dark:bg-neutral-950 border border-green-200 dark:border-green-900 shadow-xl">
             {/* Close Button */}
             <button
                onClick={handleClose}

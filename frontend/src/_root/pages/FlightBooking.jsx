@@ -1,17 +1,24 @@
 import React from 'react'
 import { Plane } from 'lucide-react'
 import FlightBookingForm from '@/components/booking/FlightBookingForm'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const FlightBooking = () => {
    return (
       <div className='min-h-screen'>
+         <SEOHead
+            title={PAGE_SEO['/flight-booking'].title}
+            description={PAGE_SEO['/flight-booking'].description}
+            canonical='https://1solutiontravel.com/flight-booking'
+         />
          {/* Hero Section */}
          <section className='relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden'>
             {/* Background Image */}
             <div
                className='absolute inset-0'
                style={{
-                  backgroundImage: 'url(https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000)',
+                  backgroundImage: 'url(https://images.unsplash.com/photo-1569839333583-7375336cde4b?q=80&w=2000)',
                   backgroundSize: 'cover',
                   backgroundPosition: 'center'
                }}

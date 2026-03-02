@@ -25,7 +25,6 @@ const DiscoverPlaces = () => {
             opts={{
                align: 'start',
                loop: true,
-               watchDrag: false,
             }}
             plugins={[autoplayPlugin.current]}
             className='w-full relative group'
@@ -55,8 +54,8 @@ const DiscoverPlaces = () => {
             </CarouselContent>
 
             {/* Navigation Buttons - Always visible on mobile, hover on desktop */}
-            <CarouselPrevious className='absolute left-2 md:left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 bg-white/90 hover:bg-white border-none shadow-lg hover:shadow-xl transition-all duration-300 md:opacity-70 md:hover:opacity-100' />
-            <CarouselNext className='absolute right-2 md:right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 bg-white/90 hover:bg-white border-none shadow-lg hover:shadow-xl transition-all duration-300 md:opacity-70 md:hover:opacity-100' />
+            <CarouselPrevious className='absolute left-2 md:left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 bg-white dark:bg-white hover:bg-gray-200 dark:hover:bg-gray-300 border-none shadow-lg hover:shadow-xl transition-all duration-300 opacity-100 md:opacity-0 md:group-hover:opacity-100 text-black dark:text-black [&>svg]:text-black [&>svg]:dark:text-black' />
+            <CarouselNext className='absolute right-2 md:right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 bg-white dark:bg-white hover:bg-gray-200 dark:hover:bg-gray-300 border-none shadow-lg hover:shadow-xl transition-all duration-300 opacity-100 md:opacity-0 md:group-hover:opacity-100 text-black dark:text-black [&>svg]:text-black [&>svg]:dark:text-black' />
          </Carousel>
       </section>
    )

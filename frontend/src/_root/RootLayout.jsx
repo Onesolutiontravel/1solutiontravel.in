@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { Navbar, WhatsAppFloat, Footer, BottomNavBar } from '@/components';
+import { Navbar, WhatsAppFloat, Footer, BottomNavBar, Breadcrumbs } from '@/components';
 // import { FloatingDock } from '@/components/ui/floating-dock';
 // import { NAV_ITEMS } from '@/constants/navItems';
 const RootLayout = () => {
@@ -36,10 +36,11 @@ const RootLayout = () => {
          <BottomNavBar />
 
          <main className="relative w-full">
+            <Breadcrumbs />
             <Outlet />
          </main>
 
-   
+
 
          {/* Footer */}
          <Footer />

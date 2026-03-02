@@ -159,6 +159,7 @@ const AdminPhoneSubmissions = () => {
    // Export columns configuration for the ExportButton
    const exportColumns = [
       { header: 'Phone', key: 'phone', width: 15 },
+      { header: 'Email', key: 'email', width: 25, accessor: (row) => row.email || '' },
       { header: 'Campaign ID', key: 'campaignId', width: 15, accessor: (row) => row.campaignId || 'general' },
       { header: 'Source', key: 'source', width: 20, accessor: (row) => row.source || 'marketing_campaign' },
       { header: 'Status', key: 'status', width: 12 },
@@ -365,6 +366,10 @@ const AdminPhoneSubmissions = () => {
                         <div>
                            <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Status</h4>
                            <Badge className={getStatusColor(selectedSubmission.status)}>{selectedSubmission.status}</Badge>
+                        </div>
+                        <div className="col-span-2">
+                           <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Email</h4>
+                           <p className="text-sm text-gray-900 dark:text-white">{selectedSubmission.email || '—'}</p>
                         </div>
                         <div>
                            <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Campaign ID</h4>

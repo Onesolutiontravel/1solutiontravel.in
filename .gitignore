@@ -110,3 +110,4 @@ docker-compose.override.yml
 # Optional eslint cache
 client.txt
 .env.production.template
+deployment.txt

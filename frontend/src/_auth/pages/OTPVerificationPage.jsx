@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import OTPVerification from '@/components/OTPVerification';
 import { useAuthAnimation } from '@/_auth/AuthLayout';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 /**
  * OTPVerificationPage Component
@@ -81,6 +83,7 @@ const OTPVerificationPage = () => {
 
    return (
       <div className='p-6 md:p-8 lg:p-12'>
+         <SEOHead title={PAGE_SEO['/verify-otp'].title} description={PAGE_SEO['/verify-otp'].description} noindex={true} />
          {/* Header */}
          {location.state?.message && (
             <div className='mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg'>

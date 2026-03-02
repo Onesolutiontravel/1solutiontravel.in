@@ -93,7 +93,7 @@ const PhoneNumberInput = ({ onSubmit, campaignId, onClose }) => {
 
    if (success) {
       return (
-         <div className="w-full py-6 px-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+         <div className="w-full py-6 px-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
             <div className="flex flex-col items-center justify-center space-y-3">
                <CheckCircle2 className="w-12 h-12 text-green-500" />
                <h3 className="text-lg font-bold text-green-700 dark:text-green-400">Success!</h3>
@@ -112,7 +112,7 @@ const PhoneNumberInput = ({ onSubmit, campaignId, onClose }) => {
                <label className="text-sm font-medium text-foreground">
                   Your Phone Number <span className="text-red-500">*</span>
                </label>
-               <div className="w-full border-2 border-neutral-300 dark:border-neutral-700 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-all">
+               <div className="w-full border-2 border-green-300 dark:border-green-800 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-green-500 focus-within:border-green-500 transition-all">
                   <PhoneInput
                      international
                      defaultCountry="IN"
@@ -137,7 +137,7 @@ const PhoneNumberInput = ({ onSubmit, campaignId, onClose }) => {
                   value={emailValue}
                   onChange={handleEmailChange}
                   placeholder="Enter your email address"
-                  className="w-full px-4 py-3 border-2 border-neutral-300 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all text-foreground bg-background disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full px-4 py-3 border-2 border-green-300 dark:border-green-800 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-foreground bg-background disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                />
             </div>

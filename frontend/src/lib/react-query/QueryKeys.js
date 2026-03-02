@@ -15,9 +15,13 @@ export const QUERY_KEYS = {
 
    // Admin Auth Keys
    ADMIN_LOGIN: 'adminLogin',
+   ADMIN_VERIFY_OTP: 'adminVerifyOTP',
+   ADMIN_RESEND_OTP: 'adminResendOTP',
    ADMIN_LOGOUT: 'adminLogout',
    GET_ADMIN_PROFILE: 'getAdminProfile',
    CHANGE_ADMIN_PASSWORD: 'changeAdminPassword',
+   ADMIN_FORGOT_PASSWORD: 'adminForgotPassword',
+   ADMIN_RESET_PASSWORD: 'adminResetPassword',
 
    // User Keys
    GET_USER_PROFILE: 'getUserProfile',

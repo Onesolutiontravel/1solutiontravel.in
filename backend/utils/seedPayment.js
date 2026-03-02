@@ -25,7 +25,7 @@ const seedPaymentSettings = async () => {
          console.log('   - ID:', existingSettings._id);
          console.log('   - Enabled:', existingSettings.isEnabled);
          console.log('   - Has QR Code:', !!existingSettings.qrCodeUrl);
-         console.log('\n💡 Use the admin panel to update existing settings.');
+         console.log('\n Use the admin panel to update existing settings.');
          process.exit(0);
       }
 

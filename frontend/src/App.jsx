@@ -15,6 +15,8 @@ import AdminAuthLayout from './_admin/AdminAuthLayout';
 import AdminProtectedRoute from './_admin/AdminProtectedRoute';
 import { Dashbord, AdminLogin, AdminPackages, AdminFlightBookings, AdminCarBookings, AdminBusBookings, AdminTrainBookings, AdminHotelBookings, AdminGallery, AdminAffiliationReq, AdminPhonesRequest, AdminEnquiries, AdminTripRequests, AdminPackageRequests, AdminPaymentManagement } from './_admin/page';
 import AdminOTPVerification from './_admin/page/AdminOTPVerification';
+import AdminForgotPassword from './_admin/page/AdminForgotPassword';
+import AdminResetPassword from './_admin/page/AdminResetPassword';
 
 import ProfileLayout from './_profile/ProfileLayout';
 import ProfileProtectedRoute from './_profile/ProfileProtectedRoute';
@@ -106,6 +108,8 @@ const AppContent = () => {
         <Route element={<AdminAuthLayout />}>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/verify-otp" element={<AdminOTPVerification />} />
+          <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+          <Route path="/admin/reset-password" element={<AdminResetPassword />} />
         </Route>
 
         {/* Admin Protected Routes */}
@@ -118,7 +122,6 @@ const AppContent = () => {
           }
         >
           <Route index element={<Dashbord />} />
-          <Route path="packages" element={<AdminPackages />} />
           <Route path="packages" element={<AdminPackages />} />
           <Route path="gallery" element={<AdminGallery />} />
           <Route path="bookings/flight" element={<AdminFlightBookings />} />

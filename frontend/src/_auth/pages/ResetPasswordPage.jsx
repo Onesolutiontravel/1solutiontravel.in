@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useResetPassword, useResendOTP } from '@/hooks';
 import { useAuthAnimation } from '@/_auth/AuthLayout';
 import { Eye, EyeOff } from 'lucide-react';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 /**
  * ResetPasswordPage Component
@@ -252,6 +254,7 @@ const ResetPasswordPage = () => {
 
    return (
       <div className='p-6 md:p-8 lg:p-12'>
+         <SEOHead title={PAGE_SEO['/reset-password'].title} description={PAGE_SEO['/reset-password'].description} noindex={true} />
          {/* Header */}
          <div className='mb-6 text-center'>
             <h1 className='text-2xl md:text-3xl font-bold text-foreground mb-2'>
@@ -449,7 +452,7 @@ const ResetPasswordPage = () => {
          {/* Help Text */}
          <div className='mt-6 p-4 bg-muted/50 rounded-lg'>
             <div className='text-xs text-muted-foreground space-y-2'>
-               <p className='font-semibold text-foreground'>🔒 Security Tips</p>
+               <p className='font-semibold text-foreground'> Security Tips</p>
                <ul className='list-disc list-inside space-y-1'>
                   <li>OTP is valid for 10 minutes only</li>
                   <li>You have 5 attempts to enter the correct OTP</li>

@@ -22,6 +22,8 @@ import {
   CreditCard,
   Award
 } from 'lucide-react'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const Services = () => {
   const navigate = useNavigate()
@@ -172,6 +174,7 @@ const Services = () => {
 
   return (
     <div className='min-h-screen bg-white dark:bg-black'>
+      <SEOHead title={PAGE_SEO['/services'].title} description={PAGE_SEO['/services'].description} canonical='https://1solutiontravel.com/services' />
       {/* Hero Section */}
       <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
         {/* Background Image */}

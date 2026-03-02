@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ShieldCheck, ArrowLeft } from 'lucide-react';
+import { useAdminVerifyOTP, useAdminResendOTP } from '@/hooks';
 import { useAdminAuthAnimation } from '../AdminAuthLayout';
 
 const AdminOTPVerification = () => {
@@ -11,74 +12,161 @@ const AdminOTPVerification = () => {
    const location = useLocation();
    const { setAnimationType } = useAdminAuthAnimation();
    const [otp, setOtp] = useState(['', '', '', '', '', '']);
-   const [isVerifying, setIsVerifying] = useState(false);
+   const [success, setSuccess] = useState('');
    const [error, setError] = useState('');
-   const [timer, setTimer] = useState(180); // 3 minutes
+   const [resendTimer, setResendTimer] = useState(60);
+   const [canResend, setCanResend] = useState(false);
+   const [attemptsRemaining, setAttemptsRemaining] = useState(5);
+   const [rateLimitMinutes, setRateLimitMinutes] = useState(0);
    const inputRefs = useRef([]);
 
-   // Get email from location state
+   // Get data from location state (passed from AdminLogin)
+   const adminId = location.state?.adminId || '';
    const email = location.state?.email || '';
+
+   // Redirect guard — if no adminId (e.g. page reload), go back to login
+   useEffect(() => {
+      if (!adminId) {
+         navigate('/admin/login', { replace: true });
+      }
+   }, [adminId, navigate]);
 
    // Set animation type to OTP
    useEffect(() => {
       setAnimationType('otp');
    }, [setAnimationType]);
 
-   // Timer countdown
+   // Prevent tab close / reload during OTP flow
    useEffect(() => {
-      if (timer > 0) {
-         const interval = setInterval(() => {
-            setTimer((prev) => prev - 1);
-         }, 1000);
-         return () => clearInterval(interval);
+      const handleBeforeUnload = (e) => {
+         e.preventDefault();
+         e.returnValue = '';
+         return '';
+      };
+
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+   }, []);
+
+   // Resend cooldown timer (60s)
+   useEffect(() => {
+      if (resendTimer > 0) {
+         const timer = setTimeout(() => setResendTimer((t) => t - 1), 1000);
+         return () => clearTimeout(timer);
+      } else {
+         setCanResend(true);
       }
-   }, [timer]);
+   }, [resendTimer]);
 
-   // Format timer display
-   const formatTime = (seconds) => {
-      const mins = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      return `${mins}:${secs.toString().padStart(2, '0')}`;
-   };
+   // Rate limit countdown (minutes)
+   useEffect(() => {
+      if (rateLimitMinutes > 0) {
+         const timer = setTimeout(() => setRateLimitMinutes((m) => m - 1), 60000);
+         return () => clearTimeout(timer);
+      }
+   }, [rateLimitMinutes]);
 
-   // Handle OTP input change
+   // Auto-focus first input
+   useEffect(() => {
+      inputRefs.current[0]?.focus();
+   }, []);
+
+   // ── Mutations ────────────────────────────────────────────────────────────
+
+   const { mutate: verifyOtp, isPending: isVerifying } = useAdminVerifyOTP({
+      onSuccess: (response) => {
+         if (response.success) {
+            setSuccess('OTP verified! Redirecting to dashboard…');
+            if (response.admin) {
+               sessionStorage.setItem('adminData', JSON.stringify(response.admin));
+            }
+            setTimeout(() => {
+               navigate('/admin', { replace: true });
+            }, 1200);
+         }
+      },
+      onError: (err) => {
+         const data = err?.response?.data;
+         setError(data?.message || 'Invalid OTP. Please try again.');
+
+         if (data?.attemptsRemaining !== undefined) {
+            setAttemptsRemaining(data.attemptsRemaining);
+         }
+
+         // Handle max attempts (429)
+         if (err?.response?.status === 429) {
+            setAttemptsRemaining(0);
+         }
+
+         setOtp(['', '', '', '', '', '']);
+         inputRefs.current[0]?.focus();
+      },
+   });
+
+   const { mutate: resendOtp, isPending: isResending } = useAdminResendOTP({
+      onSuccess: (response) => {
+         if (response.success) {
+            const remaining = response.requestsRemaining ?? 5;
+            setSuccess(`OTP resent! (${remaining} requests remaining this hour)`);
+            setResendTimer(60);
+            setCanResend(false);
+            setAttemptsRemaining(5);
+            setError('');
+            setOtp(['', '', '', '', '', '']);
+            inputRefs.current[0]?.focus();
+         }
+      },
+      onError: (err) => {
+         const data = err?.response?.data;
+         setError(data?.message || 'Failed to resend OTP.');
+
+         if (err?.response?.status === 429) {
+            const timeRemaining = data?.timeRemaining || 60;
+            setRateLimitMinutes(timeRemaining);
+         }
+      },
+   });
+
+   const loading = isVerifying || isResending;
+   const isMaxAttemptsExceeded = attemptsRemaining === 0;
+   const isRateLimited = rateLimitMinutes > 0;
+
+   // ── Input Handlers ───────────────────────────────────────────────────────
+
    const handleChange = (index, value) => {
-      // Only allow numbers
       if (value && !/^\d+$/.test(value)) return;
 
       const newOtp = [...otp];
-      newOtp[index] = value.slice(-1); // Take only the last character
+      newOtp[index] = value.slice(-1);
       setOtp(newOtp);
       setError('');
+      setSuccess('');
 
-      // Auto-focus next input
       if (value && index < 5) {
          inputRefs.current[index + 1]?.focus();
       }
    };
 
-   // Handle backspace
    const handleKeyDown = (index, e) => {
       if (e.key === 'Backspace' && !otp[index] && index > 0) {
          inputRefs.current[index - 1]?.focus();
       }
    };
 
-   // Handle paste
    const handlePaste = (e) => {
       e.preventDefault();
-      const pastedData = e.clipboardData.getData('text').slice(0, 6);
-      if (/^\d+$/.test(pastedData)) {
-         const newOtp = pastedData.split('');
-         setOtp([...newOtp, ...Array(6 - newOtp.length).fill('')]);
-         // Focus last filled input or last input
+      const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+      if (pastedData) {
+         const newOtp = [...pastedData.split(''), ...Array(6 - pastedData.length).fill('')];
+         setOtp(newOtp);
          const lastIndex = Math.min(pastedData.length, 5);
          inputRefs.current[lastIndex]?.focus();
       }
    };
 
-   // Handle OTP verification
-   const handleVerify = async (e) => {
+   // ── Submit & Resend ──────────────────────────────────────────────────────
+
+   const handleVerify = (e) => {
       e.preventDefault();
       const otpString = otp.join('');
 
@@ -87,39 +175,19 @@ const AdminOTPVerification = () => {
          return;
       }
 
-      setIsVerifying(true);
-      setError('');
-
-      try {
-         // TODO: Implement actual API call to verify admin OTP
-         // const response = await verifyAdminOTP({ email, otp: otpString });
-
-         // Simulating API call
-         await new Promise(resolve => setTimeout(resolve, 1000));
-
-         // Navigate to admin dashboard on success
-         navigate('/admin');
-      } catch (err) {
-         setError(err.response?.data?.message || 'Invalid OTP. Please try again.');
-      } finally {
-         setIsVerifying(false);
-      }
+      setSuccess('');
+      verifyOtp({ adminId, otp: otpString });
    };
 
-   // Handle resend OTP
-   const handleResend = async () => {
-      setTimer(180);
-      setOtp(['', '', '', '', '', '']);
+   const handleResend = () => {
+      if (!canResend || loading || isRateLimited) return;
+      setSuccess('');
       setError('');
-      inputRefs.current[0]?.focus();
-
-      try {
-         // TODO: Implement actual API call to resend admin OTP
-         // await resendAdminOTP({ email });
-      } catch (err) {
-         setError('Failed to resend OTP. Please try again.');
-      }
+      resendOtp({ adminId });
    };
+
+   // Don't render if redirecting to login
+   if (!adminId) return null;
 
    return (
       <Card className="shadow-xl">
@@ -161,26 +229,49 @@ const AdminOTPVerification = () => {
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handlePaste}
                         className="w-12 h-12 text-center text-lg font-semibold"
-                        disabled={isVerifying}
+                        disabled={loading || isMaxAttemptsExceeded}
                      />
                   ))}
                </div>
 
-               {/* Timer */}
-               <div className="text-center">
-                  <p className="text-sm text-muted-foreground">
-                     {timer > 0 ? (
-                        <>Time remaining: <span className="font-medium text-foreground">{formatTime(timer)}</span></>
-                     ) : (
-                        <span className="text-destructive">OTP expired</span>
-                     )}
-                  </p>
-               </div>
+               {/* Attempts Remaining */}
+               {attemptsRemaining < 5 && attemptsRemaining > 0 && (
+                  <div className="text-center text-sm text-yellow-600 dark:text-yellow-400 font-medium">
+                     ⚠️ {attemptsRemaining} {attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining
+                  </div>
+               )}
+
+               {/* Max Attempts Exceeded */}
+               {isMaxAttemptsExceeded && (
+                  <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg text-center">
+                     <div className="font-semibold mb-1">Maximum Attempts Exceeded</div>
+                     <div className="text-xs">Please request a new OTP to continue.</div>
+                  </div>
+               )}
+
+               {/* Rate Limit Warning */}
+               {isRateLimited && (
+                  <div className="p-3 text-sm text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-center">
+                     <div className="font-semibold mb-1">Rate Limit Exceeded</div>
+                     <div className="text-xs">
+                        Too many OTP requests. Please wait{' '}
+                        <span className="font-bold">{rateLimitMinutes} minute{rateLimitMinutes !== 1 ? 's' : ''}</span>{' '}
+                        before requesting a new OTP.
+                     </div>
+                  </div>
+               )}
 
                {/* Error Message */}
-               {error && (
+               {error && !isMaxAttemptsExceeded && (
                   <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg text-center">
                      {error}
+                  </div>
+               )}
+
+               {/* Success Message */}
+               {success && (
+                  <div className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-center">
+                     {success}
                   </div>
                )}
 
@@ -188,24 +279,37 @@ const AdminOTPVerification = () => {
                <Button
                   type="submit"
                   className="w-full"
-                  disabled={isVerifying || otp.join('').length !== 6 || timer === 0}
+                  disabled={loading || otp.join('').length !== 6 || isMaxAttemptsExceeded}
                >
                   {isVerifying ? 'Verifying...' : 'Verify & Continue'}
                </Button>
 
                {/* Resend OTP */}
-               <div className="text-center">
-                  <p className="text-sm text-muted-foreground">
-                     Didn't receive the code?{' '}
+               <div className="text-center text-sm">
+                  {isMaxAttemptsExceeded ? (
                      <button
                         type="button"
                         onClick={handleResend}
-                        className="text-primary hover:underline font-medium"
-                        disabled={timer > 0}
+                        disabled={loading || isRateLimited}
+                        className="text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                     >
+                        Request New OTP
+                     </button>
+                  ) : canResend && !isRateLimited ? (
+                     <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={loading}
+                        className="text-primary hover:underline font-medium disabled:opacity-50"
                      >
                         Resend OTP
                      </button>
-                  </p>
+                  ) : !isRateLimited ? (
+                     <p className="text-muted-foreground">
+                        Resend OTP in{' '}
+                        <span className="font-medium text-foreground">{resendTimer}s</span>
+                     </p>
+                  ) : null}
                </div>
 
                {/* Back Button */}
@@ -214,7 +318,7 @@ const AdminOTPVerification = () => {
                      type="button"
                      variant="ghost"
                      size="sm"
-                     onClick={() => navigate('/admin/login')}
+                     onClick={() => navigate('/admin/login', { replace: true })}
                   >
                      <ArrowLeft className="mr-2 h-4 w-4" />
                      Back to Login

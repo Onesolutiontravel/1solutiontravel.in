@@ -10,6 +10,8 @@ import {
    DialogHeader,
    DialogTitle,
 } from '@/components/ui/dialog';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 // Utility function to optimize Cloudinary images for thumbnails
 const optimizeCloudinaryUrl = (url) => {
@@ -114,6 +116,7 @@ const Gallery = () => {
 
    return (
       <div className='min-h-screen bg-white dark:bg-black'>
+         <SEOHead title={PAGE_SEO['/gallery'].title} description={PAGE_SEO['/gallery'].description} canonical='https://1solutiontravel.com/gallery' />
          {/* Hero Section */}
          <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
             {/* Background Image with Overlay */}

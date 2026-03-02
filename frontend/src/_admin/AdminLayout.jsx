@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { ThemeToggle } from '@/components';
 import { Toaster } from '@/components/ui/sonner';
@@ -212,7 +213,7 @@ const AdminLayout = () => {
             <div className="flex items-center gap-2 sm:gap-3">
                <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-white  flex-shrink-0">
                   <img
-                     src={isDarkMode ? "/1solutiontravel_transparent_light.png" : "/1solutiontravel_transparent_dark.png"}
+                     src={isDarkMode ? "/logo.png" : "/logo.png"}
                      alt="Logo"
                      className="h-full w-auto object-contain max-h-12"
                   />
@@ -316,6 +317,10 @@ const AdminLayout = () => {
 
    return (
       <div className="flex h-screen overflow-hidden bg-background">
+         <Helmet>
+            <meta name="robots" content="noindex, nofollow" />
+            <title>Admin Panel | 1solutiontravel</title>
+         </Helmet>
          {/* Promotional Branding - Bottom Right Corner */}
          <a
             href="https://pro.devsindia.in/"

@@ -1,16 +1,29 @@
 import React from 'react'
-import { HeroNew, HeroV3, DiscoverPlaces, Testimonials, PopularDestinations, IndiaTourPackages, FAQ, BookingServices, DestinationShowcase, CTABanner, MissionPreview, TravelTips, FeatureBanner, TrustBadges } from '@/components'
+import { HeroNew, HeroV3, DiscoverPlaces, Testimonials, PopularDestinations, IndiaTourPackages, FAQ, BookingServices, DestinationShowcase, CTABanner, MissionPreview, TravelTips, FeatureBanner, TrustBadges, SEOHead } from '@/components'
 import { Phone, MessageCircle, MapPin, Plane, Car, Bus, ArrowRight } from 'lucide-react'
 import { NumberTicker } from '@/components/ui/number-ticker'
 // import { HeroParallax } from '@/components/ui/hero-parallax'
 import { useNavigate } from 'react-router-dom'
 // import { PARALLAX_DESTINATIONS } from '@/constants/mockPackages'
+import { PAGE_SEO, getTravelAgencySchema, getWebSiteSchema, getFAQSchema } from '@/utils/seo'
+import { FAQ_DATA } from '@/constants/mockPackages'
 
 const Home = () => {
   const navigate = useNavigate();
 
   return (
     <div className='min-h-screen'>
+      <SEOHead
+        title={PAGE_SEO['/'].title}
+        description={PAGE_SEO['/'].description}
+        canonical='https://1solutiontravel.com/'
+        useTitleTemplate={false}
+        jsonLd={[
+          getTravelAgencySchema(),
+          getWebSiteSchema(),
+          getFAQSchema(FAQ_DATA),
+        ]}
+      />
       {/* Hero Section with Video */}
 
       {/* HERO V2 - AI Generated Parallax Design - Commented out per client feedback */}

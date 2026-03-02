@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForgotPassword } from '@/hooks';
 import { useAuthAnimation } from '@/_auth/AuthLayout';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 /**
  * ForgotPasswordPage Component
@@ -108,6 +110,7 @@ const ForgotPasswordPage = () => {
 
    return (
       <div className='p-6 md:p-8 lg:p-12'>
+         <SEOHead title={PAGE_SEO['/forgot-password'].title} description={PAGE_SEO['/forgot-password'].description} noindex={true} />
          {/* Header */}
          <div className='mb-6'>
             <h1 className='text-2xl md:text-3xl font-bold text-foreground mb-2'>
@@ -185,7 +188,7 @@ const ForgotPasswordPage = () => {
          {/* Help Text */}
          <div className='mt-6 p-4 bg-muted/50 rounded-lg'>
             <div className='text-xs text-muted-foreground space-y-2'>
-               <p className='font-semibold text-foreground'>💡 Having trouble?</p>
+               <p className='font-semibold text-foreground'> Having trouble?</p>
                <ul className='list-disc list-inside space-y-1'>
                   <li>Make sure you're using the email address registered with your account</li>
                   <li>Check your spam folder if you don't receive the OTP</li>

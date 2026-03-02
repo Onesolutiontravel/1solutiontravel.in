@@ -1,6 +1,10 @@
 import express from 'express';
 import {
    adminLogin,
+   adminVerifyOTP,
+   adminResendOTP,
+   adminForgotPassword,
+   adminResetPassword,
    getAdminProfile,
    changeAdminPassword,
    adminLogout,
@@ -57,6 +61,10 @@ const router = express.Router();
 
 // Public routes
 router.post('/login', adminLogin);
+router.post('/verify-otp', adminVerifyOTP);
+router.post('/resend-otp', adminResendOTP);
+router.post('/forgot-password', adminForgotPassword);
+router.post('/reset-password', adminResetPassword);
 
 // Protected routes (require admin authentication)
 router.get('/dashboard/stats', isAuthenticatedAdmin, getDashboardStats);

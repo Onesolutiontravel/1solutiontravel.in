@@ -15,7 +15,7 @@ const HERO_IMAGES = [
 ];
 
 // Background video — aerial mountain landscape
-const HERO_VIDEO_URL = "https://res.cloudinary.com/ddb2hk8fh/video/upload/v1771515735/website_carousal_q4saoa.mp4";
+const HERO_VIDEO_URL = "https://res.cloudinary.com/ddb2hk8fh/video/upload/v1772470686/website_carousal_cyatyv.mp4";
 
 export function HeroV3() {
    const [planTripOpen, setPlanTripOpen] = useState(false);
@@ -92,7 +92,7 @@ export function HeroV3() {
       <section
          ref={heroRef}
          onMouseMove={!isMobile ? handleMouseMove : undefined}
-         className="relative min-h-[85vh] sm:min-h-[80vh] lg:min-h-screen bg-gradient-to-br from-green-50 via-white to-green-100/50 dark:from-black dark:via-neutral-950 dark:to-green-950/30 overflow-x-clip"
+         className="relative min-h-[85vh] sm:min-h-[80vh] lg:min-h-screen bg-green-950 overflow-x-clip"
       >
          {/* ─── BACKGROUND VIDEO ─── */}
          <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
@@ -102,39 +102,34 @@ export function HeroV3() {
                loop
                playsInline
                preload="metadata"
-               className="absolute inset-0 w-full h-full object-cover opacity-[0.45] dark:opacity-[0.18]"
+               className="absolute inset-0 w-full h-full object-cover "
             >
                <source src={HERO_VIDEO_URL} type="video/mp4" />
             </video>
-            {/* Video overlay with green tint to blend with theme */}
-            <div className="absolute inset-0 bg-gradient-to-br from-green-100/30 via-white/25 to-emerald-50/20 dark:from-green-950/40 dark:via-black/30 dark:to-emerald-950/25" />
+            {/* Subtle green brand overlay — light: gentle green tint, dark: deeper green */}
+            <div className="absolute inset-0 bg-gradient-to-br from-green-950/40 via-green-900/20 to-emerald-950/30 dark:from-green-950/60 dark:via-green-900/40 dark:to-black/50" />
+            {/* Bottom fade — protects search bar legibility */}
+            <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-green-950/30 to-transparent dark:from-black/50" />
          </div>
 
          {/* ─── INTERACTIVE ANIMATED BACKGROUND WITH GREEN THEME ─── */}
          <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-            {/* Gradient blob 1 — top-left, green tones */}
+            {/* Gradient blob 1 — top-left, green tones (subtle) */}
             <motion.div
                style={{ x: blob1X, y: blob1Y }}
-               className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-green-400/30 via-emerald-300/25 to-transparent blur-3xl dark:from-green-600/25 dark:via-emerald-700/20"
+               className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-green-400/5 via-emerald-300/5 to-transparent blur-3xl dark:from-green-600/5 dark:via-emerald-700/5"
             />
-            {/* Gradient blob 2 — bottom-right, cool green */}
+            {/* Gradient blob 2 — bottom-right, cool green (subtle) */}
             <motion.div
                style={{ x: blob2X, y: blob2Y }}
-               className="absolute -bottom-[15%] -right-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-tl from-teal-400/28 via-green-300/22 to-transparent blur-3xl dark:from-teal-600/22 dark:via-green-800/18"
+               className="absolute -bottom-[15%] -right-[10%] w-[55%] h-[55%] rounded-full bg-gradient-to-tl from-teal-400/5 via-green-300/5 to-transparent blur-3xl dark:from-teal-600/5 dark:via-green-800/5"
             />
-            {/* Gradient blob 3 — center accent, mint green */}
+            {/* Gradient blob 3 — center accent, mint green (subtle) */}
             <motion.div
                style={{ x: blob3X, y: blob3Y }}
-               className="absolute top-[30%] left-[40%] w-[35%] h-[35%] rounded-full bg-gradient-to-r from-emerald-400/25 via-green-200/20 to-transparent blur-3xl dark:from-emerald-600/20 dark:via-green-700/15"
+               className="absolute top-[30%] left-[40%] w-[35%] h-[35%] rounded-full bg-gradient-to-r from-emerald-400/5 via-green-200/5 to-transparent blur-3xl dark:from-emerald-600/5 dark:via-green-700/5"
             />
-            {/* Subtle dot pattern overlay with green tint */}
-            <div
-               className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] text-green-600 dark:text-green-500"
-               style={{
-                  backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
-               }}
-            />
+            {/* Subtle dot pattern overlay — disabled */}
          </div>
 
          {/* ─── MAIN LAYOUT: Two distinct zones ─── */}
@@ -152,7 +147,7 @@ export function HeroV3() {
                         className="lg:w-1/2 flex flex-col items-center lg:items-start space-y-5 lg:space-y-6 xl:space-y-8 text-center lg:text-left"
                      >
                         {/* Headline */}
-                        <h1 className="text-[2.5rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-display font-bold text-foreground">
+                        <h1 className="text-[3rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-display font-bold text-white drop-shadow-lg">
                            North East
                            <br />
                            <GradientText
@@ -166,7 +161,7 @@ export function HeroV3() {
                         </h1>
 
                         {/* Subtitle */}
-                        <p className="text-sm sm:text-base md:text-lg lg:text-base xl:text-lg 2xl:text-xl text-muted-foreground font-body max-w-lg leading-relaxed">
+                        <p className="text-sm sm:text-base md:text-lg lg:text-base xl:text-lg 2xl:text-xl text-white/80 font-body max-w-lg leading-relaxed drop-shadow">
                            Journey endlessly across the lush greens and fresh air of the
                            North‑East of India. Discover breathtaking landscapes, rich
                            cultures, and unforgettable adventures.
@@ -186,7 +181,7 @@ export function HeroV3() {
                            {/* Secondary: Call To Contact */}
                            <a
                               href="tel:+916296869329"
-                              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-border bg-background hover:bg-secondary text-foreground text-xs sm:text-sm md:text-base font-medium px-4 py-2.5 sm:px-5 sm:py-3 md:px-7 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary dark:focus:ring-offset-0"
+                              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs sm:text-sm md:text-base font-medium px-4 py-2.5 sm:px-5 sm:py-3 md:px-7 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                            >
                               <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Call To Contact

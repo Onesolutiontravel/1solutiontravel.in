@@ -38,5 +38,9 @@ export { default as LocationSelector } from "./LocationSelector";
 export { default as FAQ } from "./FAQ";
 export { default as PackageImageSlider } from "./PackageImageSlider";
 
+// SEO Components
+export { default as SEOHead } from "./SEOHead";
+export { default as Breadcrumbs } from "./Breadcrumbs";
+
 // Marketing Components
 export { MarketingDialog, marketingCampaigns, getActiveCampaign } from "./marketing";

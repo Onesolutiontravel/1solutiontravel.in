@@ -215,7 +215,7 @@ export const CONTACT_INFO = [
 // Contact Us - Social Media Links
 export const SOCIAL_LINKS = [
    { icon: "Facebook", name: 'Facebook', link: 'https://www.facebook.com/profile.php?id=61586796278633', color: 'hover:text-blue-600' },
-   { icon: "Instagram", name: 'Instagram', link: 'https://www.instagram.com/onesolutiontravel?igsh=MTF4MGJ3c3FiZWZuOQ==', color: 'hover:text-pink-600' },
+   { icon: "Instagram", name: 'Instagram', link: 'https://www.instagram.com/1solutiontravel?igsh=MTF4MGJ3c3FiZWZuOQ==', color: 'hover:text-pink-600' },
    { icon: "Twitter", name: 'Twitter', link: 'https://x.com/1Travel8128', color: 'hover:text-blue-400' },
    { icon: "Linkedin", name: 'LinkedIn', link: 'https://www.linkedin.com/in/one-travel-solution-1b593a3b1', color: 'hover:text-blue-700' },
    { icon: "MessageCircle", name: 'WhatsApp', link: 'https://wa.me/916296869329', color: 'hover:text-green-600' }

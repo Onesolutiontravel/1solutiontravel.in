@@ -80,7 +80,7 @@ const AuthLayout = () => {
                >
                   <div className='flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-primary/30 shadow-xl w-fit'>
                      <img
-                        src={isDarkMode ? "/1solutiontravel_transparent_dark.png" : "/1solutiontravel_transparent_light.png"}
+                        src={isDarkMode ? "/logo.png" : "/logo.png"}
                         alt='Logo'
                         className='h-20 w-auto object-contain'
                      />
@@ -126,7 +126,7 @@ const AuthLayout = () => {
                         </span>
                      </h1>
                      <p className='text-muted-foreground text-lg font-medium mb-6 leading-relaxed'>
-                        Discover breathtaking destinations, create unforgettable memories, and explore the world with Onesolutiontravel.
+                        Discover breathtaking destinations, create unforgettable memories, and explore the world with 1solutiontravel.
                      </p>
 
                      {/* Feature Pills */}

@@ -1,7 +1,7 @@
 services:
   # --- Node.js API Backend ---
   api:
-    image: buddhadebkoner/1solutiontravel-backend:latest
+    image: onesolutiontravel/1solutiontravel-backend:latest
     container_name: 1sol-api
     restart: unless-stopped
     env_file:

@@ -9,6 +9,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import connectDB from './utils/db.js';
 import { initCleanupJob } from './utils/cleanupUnverified.js';
+import { verifyEmailConfig } from './utils/sendEmail.js';
 import userRoutes from './routes/user.route.js';
 import adminRoutes from './routes/admin.route.js';
 import affiliationRoutes from './routes/affiliation.route.js';
@@ -257,6 +258,9 @@ const startServer = async () => {
 
       // Initialize cleanup job for unverified users (runs every hour)
       initCleanupJob();
+
+      // Verify SMTP config (non-blocking health check)
+      verifyEmailConfig();
 
       // Start Express server
       app.listen(PORT, () => {

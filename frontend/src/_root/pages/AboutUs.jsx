@@ -2,6 +2,8 @@ import React from 'react'
 import { NumberTicker } from '@/components/ui/number-ticker'
 import { MapPin, Users, Award, Heart, Globe, Shield, Clock, Star, Compass, TrendingUp, Phone, Facebook, Instagram, Twitter, Linkedin } from 'lucide-react'
 import { TEAM_MEMBERS, COMPANY_MILESTONES, CORE_VALUES, SOCIAL_LINKS } from '@/constants/mockPackages'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const AboutUs = () => {
   // Map icon names to actual icon components
@@ -15,6 +17,7 @@ const AboutUs = () => {
 
   return (
     <div className='min-h-screen bg-gradient-to-b from-white to-neutral-50 dark:from-black dark:to-neutral-950'>
+      <SEOHead title={PAGE_SEO['/about-us'].title} description={PAGE_SEO['/about-us'].description} canonical='https://1solutiontravel.com/about-us' />
       {/* Hero Section */}
       <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
         {/* Background Image */}

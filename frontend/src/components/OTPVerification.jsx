@@ -322,7 +322,7 @@ const OTPVerification = ({ userId, email, onVerified, onBack }) => {
          <div className='text-xs text-center text-muted-foreground space-y-1'>
             <p>Didn't receive the code? Check your spam folder.</p>
             <p>⚠️ Don't close this window until verification is complete.</p>
-            <p>💡 OTP is valid for 10 minutes | Max 5 verification attempts</p>
+            <p> OTP is valid for 10 minutes | Max 5 verification attempts</p>
          </div>
       </div>
    );

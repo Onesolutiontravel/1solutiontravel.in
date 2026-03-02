@@ -3,6 +3,7 @@ import { Outlet, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home } from 'lucide-react';
 import Lottie from 'lottie-react';
+import { Helmet } from 'react-helmet-async';
 
 // Create context for admin auth animation state
 const AdminAuthAnimationContext = createContext();
@@ -16,7 +17,7 @@ export const useAdminAuthAnimation = () => {
 };
 
 const AdminAuthLayout = () => {
-   const [animationType, setAnimationType] = useState('login'); // 'login', 'otp'
+   const [animationType, setAnimationType] = useState('login'); // 'login', 'otp', 'forgot-password'
    const [lottieData, setLottieData] = React.useState(null);
    const [isDarkMode, setIsDarkMode] = React.useState(false);
 
@@ -44,6 +45,8 @@ const AdminAuthLayout = () => {
 
       if (animationType === 'otp') {
          animationFile = '/otp_verification.json';
+      } else if (animationType === 'forgot-password') {
+         animationFile = '/Forgot_Password.json';
       }
 
       fetch(animationFile)
@@ -54,6 +57,10 @@ const AdminAuthLayout = () => {
 
    return (
       <div className='h-screen w-screen overflow-hidden bg-background'>
+         <Helmet>
+            <meta name="robots" content="noindex, nofollow" />
+            <title>Admin Login | 1solutiontravel</title>
+         </Helmet>
          <div className='grid grid-cols-1 md:grid-cols-2 h-full w-full'>
             {/* Left Side - Enhanced Visual Section (50% width on desktop) */}
             <div className='hidden md:flex flex-col relative h-full w-full overflow-hidden border-r-2 border-border/50 shadow-xl'>
@@ -78,7 +85,7 @@ const AdminAuthLayout = () => {
                >
                   <div className='flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-primary/30 shadow-xl w-fit'>
                      <img
-                        src={isDarkMode ? "/1solutiontravel_transparent_dark.png" : "/1solutiontravel_transparent_light.png"}
+                        src={isDarkMode ? "/logo.png" : "/logo.png"}
                         alt='Logo'
                         className='h-10 w-auto object-contain'
                      />

@@ -1,4 +1,5 @@
 import User from '../models/user.model.js';
+import { sendOTPEmail, sendWelcomeEmail } from '../utils/emailQueue.js';
 import FlightBooking from '../models/flightbooking.model.js';
 import CarBooking from '../models/carbooking.model.js';
 import BusBooking from '../models/busbooking.model.js';
@@ -74,12 +75,12 @@ export const register = async (req, res) => {
 
             await existingUser.save();
 
-            // TODO: Send OTP via Email service
-            console.log('='.repeat(50));
-            console.log(`📧 OTP for ${email}: ${otp}`);
-            console.log(`👤 User: ${name}`);
-            console.log(`⏰ Valid for: 10 minutes`);
-            console.log('='.repeat(50));
+            // Send OTP email (fire-and-forget — non-blocking)
+            sendOTPEmail(email, name, otp, 'register');
+
+            if (process.env.NODE_ENV === 'development') {
+               console.log(`📧 [DEV] OTP for ${email}: ${otp}`);
+            }
 
             return res.status(200).json({
                success: true,
@@ -111,12 +112,12 @@ export const register = async (req, res) => {
       user.incrementOTPRequest();
       await user.save();
 
-      // TODO: Send OTP via Email service
-      console.log('='.repeat(50));
-      console.log(`📧 OTP for ${email}: ${otp}`);
-      console.log(`👤 User: ${name}`);
-      console.log(`⏰ Valid for: 10 minutes`);
-      console.log('='.repeat(50));
+      // Send OTP email (fire-and-forget — non-blocking)
+      sendOTPEmail(email, name, otp, 'register');
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] OTP for ${email}: ${otp}`);
+      }
 
       res.status(201).json({
          success: true,
@@ -213,6 +214,9 @@ export const verifyOTP = async (req, res) => {
       await user.clearOTP();
       user.resetOTPAttempts();
 
+      // Send welcome email (fire-and-forget — non-blocking)
+      sendWelcomeEmail(user.email, user.name);
+
       // Generate access token
       const token = await user.saveAccessToken();
 
@@ -259,8 +263,8 @@ export const login = async (req, res) => {
          });
       }
 
-      // Find user with password field
-      const user = await User.findOne({ email }).select('+password +accessToken');
+      // Find user with password field and rate-limit fields
+      const user = await User.findOne({ email }).select('+password +accessToken +otpRequestCount +otpRequestsResetAt +lastOTPSent');
 
       if (!user) {
          return res.status(401).json({
@@ -298,12 +302,12 @@ export const login = async (req, res) => {
          user.incrementOTPRequest();
          await user.save();
 
-         // TODO: Send OTP via Email
-         console.log('='.repeat(50));
-         console.log(`📧 Login - OTP for ${email}: ${otp}`);
-         console.log(`👤 User: ${user.name}`);
-         console.log(`⏰ Valid for: 10 minutes`);
-         console.log('='.repeat(50));
+         // Send OTP email (fire-and-forget — non-blocking)
+         sendOTPEmail(email, user.name, otp, 'login');
+
+         if (process.env.NODE_ENV === 'development') {
+            console.log(`📧 [DEV] Login OTP for ${email}: ${otp}`);
+         }
 
          return res.status(403).json({
             success: false,
@@ -359,10 +363,10 @@ export const forgotPassword = async (req, res) => {
          });
       }
 
-      // Find user
+      // Find user with rate limiting fields
       const user = await User.findOne({
          $or: [{ email }, { phone }]
-      });
+      }).select('+otpRequestCount +otpRequestsResetAt +lastOTPSent');
 
       if (!user) {
          return res.status(404).json({
@@ -371,16 +375,27 @@ export const forgotPassword = async (req, res) => {
          });
       }
 
+      // Check rate limiting (5 OTP requests per hour)
+      const rateLimitCheck = user.canRequestOTP();
+      if (!rateLimitCheck.allowed) {
+         return res.status(429).json({
+            success: false,
+            message: rateLimitCheck.message,
+            timeRemaining: rateLimitCheck.timeRemaining
+         });
+      }
+
       // Generate OTP
       const otp = user.generateOTP();
+      user.incrementOTPRequest();
       await user.save();
 
-      // TODO: Send OTP via SMS/Email
-      console.log('='.repeat(50));
-      console.log(`🔐 Password Reset OTP for ${user.phone}: ${otp}`);
-      console.log(`📧 User: ${user.name} (${user.email})`);
-      console.log(`⏰ Valid for: 10 minutes`);
-      console.log('='.repeat(50));
+      // Send OTP email (fire-and-forget — non-blocking)
+      sendOTPEmail(user.email, user.name, otp, 'forgot-password');
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] Password Reset OTP for ${user.email}: ${otp}`);
+      }
 
       res.status(200).json({
          success: true,
@@ -459,13 +474,12 @@ export const resendOTP = async (req, res) => {
 
       await user.save();
 
-      // TODO: Send OTP via Email
-      console.log('='.repeat(50));
-      console.log(`🔄 Resend OTP for ${user.email}: ${otp}`);
-      console.log(`👤 User: ${user.name}`);
-      console.log(`📊 Request ${user.otpRequestCount}/5 in current hour`);
-      console.log(`⏰ Valid for: 10 minutes`);
-      console.log('='.repeat(50));
+      // Send OTP email (fire-and-forget — non-blocking)
+      sendOTPEmail(user.email, user.name, otp, 'register');
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] Resend OTP for ${user.email}: ${otp}`);
+      }
 
       res.status(200).json({
          success: true,
@@ -523,8 +537,8 @@ export const resetPassword = async (req, res) => {
          });
       }
 
-      // Find user with OTP data
-      const user = await User.findById(userId).select('+otp +otpExpiry');
+      // Find user with OTP data and accessToken to invalidate all sessions on success
+      const user = await User.findById(userId).select('+otp +otpExpiry +otpAttempts +accessToken');
 
       if (!user) {
          return res.status(404).json({
@@ -533,17 +547,32 @@ export const resetPassword = async (req, res) => {
          });
       }
 
-      // Verify OTP
-      if (!user.verifyOTP(otp)) {
-         return res.status(400).json({
+      // Check attempts limit (max 5 attempts)
+      if (user.otpAttempts >= 5) {
+         return res.status(429).json({
             success: false,
-            message: 'Invalid or expired OTP'
+            message: 'Maximum attempts exceeded. Please request a new OTP.'
          });
       }
 
-      // Update password
+      // Verify OTP
+      if (!user.verifyOTP(otp)) {
+         user.otpAttempts += 1;
+         await user.save();
+
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid or expired OTP',
+            attemptsRemaining: 5 - user.otpAttempts
+         });
+      }
+
+      // Update password and invalidate all existing sessions
       user.password = newPassword;
-      await user.clearOTP();
+      user.accessToken = undefined; // Kills all active logins
+      await user.clearOTP(); // Clears OTP fields and saves
+
+      res.clearCookie('token');
 
       res.status(200).json({
          success: true,

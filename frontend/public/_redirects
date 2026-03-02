@@ -1,0 +1,8 @@
+# SPA Redirect Rules
+# For AWS S3 + CloudFront deployment:
+# Configure CloudFront custom error responses:
+#   - Error code 403 -> Response page: /index.html -> Response code: 200
+#   - Error code 404 -> Response page: /index.html -> Response code: 200
+#
+# For Netlify (if ever used):
+/*    /index.html   200

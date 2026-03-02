@@ -34,8 +34,12 @@ export { useUserBookings } from './useUserBookings';
 // Admin Auth mutation hooks
 export {
    useAdminLogin,
+   useAdminVerifyOTP,
+   useAdminResendOTP,
    useAdminLogout,
    useChangeAdminPassword,
+   useAdminForgotPassword,
+   useAdminResetPassword,
    useAdminDeletePackage,
    useAdminBulkDeletePackages,
    useAdminBulkDeleteFlightBookings,

@@ -42,7 +42,7 @@ const Navbar = () => {
                   <div className="flex items-center flex-shrink-0 md:flex-1">
                      <Link to="/" className="flex items-center">
                         <img
-                           src={isDarkMode ? "/1solutiontravel_transparent_light.png" : "/1solutiontravel_transparent_dark.png"}
+                           src={isDarkMode ? "/logo.png" : "/logo.png"}
                            alt="Logo"
                            className="h-auto w-auto object-contain max-h-14 md:max-h-16 transition-all duration-300"
                         />

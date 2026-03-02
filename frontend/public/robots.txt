@@ -1,0 +1,17 @@
+# robots.txt for 1solutiontravel.com
+# https://1solutiontravel.com/robots.txt
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /profile
+Disallow: /payment
+
+# Sitemap
+Sitemap: https://1solutiontravel.com/sitemap.xml

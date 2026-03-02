@@ -93,7 +93,7 @@ const Footer = () => {
                   {/* Column 1: About Us */}
                   <div className="space-y-4">
                      <div className="mb-4">
-                        <img src="/logo.png" alt="Logo" className="h-36 w-auto mb-4" />
+                        <img src="/logo.png" alt="Logo" className="h-24 w-auto mb-4" />
                      </div>
                      <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">About Us</h3>
                      <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">

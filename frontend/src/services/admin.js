@@ -19,6 +19,62 @@ export const adminLogin = async credentials => {
 };
 
 /**
+ * Verify admin OTP (2FA step 2)
+ * @param {Object} data - { adminId, otp }
+ * @returns {Promise} API response
+ */
+export const adminVerifyOTP = async data => {
+   try {
+      const response = await axiosInstance.post('/admin/verify-otp', data);
+      return response.data;
+   } catch (error) {
+      throw error;
+   }
+};
+
+/**
+ * Resend admin OTP
+ * @param {Object} data - { adminId }
+ * @returns {Promise} API response
+ */
+export const adminResendOTP = async data => {
+   try {
+      const response = await axiosInstance.post('/admin/resend-otp', data);
+      return response.data;
+   } catch (error) {
+      throw error;
+   }
+};
+
+/**
+ * Admin forgot password — sends OTP to registered email
+ * @param {string} email - Admin's registered email
+ * @returns {Promise} API response
+ */
+export const adminForgotPassword = async email => {
+   try {
+      const response = await axiosInstance.post('/admin/forgot-password', { email });
+      return response.data;
+   } catch (error) {
+      throw error;
+   }
+};
+
+/**
+ * Admin reset password — verifies OTP and sets new password
+ * @param {Object} data - { adminId, otp, newPassword }
+ * @returns {Promise} API response
+ */
+export const adminResetPassword = async data => {
+   try {
+      const response = await axiosInstance.post('/admin/reset-password', data);
+      return response.data;
+   } catch (error) {
+      throw error;
+   }
+};
+
+/**
  * Get admin dashboard statistics (all counts in one request)
  * @returns {Promise} API response
  */

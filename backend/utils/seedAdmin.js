@@ -41,11 +41,11 @@ const seedAdmin = async () => {
          console.log(`   Phone: ${existingAdmin.phone || 'Not set'}`);
          console.log(`   Created: ${existingAdmin.createdAt}`);
          console.log('='.repeat(60));
-         console.log('\n💡 Options:');
+         console.log('\n Options:');
          console.log('   1. Use existing credentials to login');
          console.log('   2. Delete admin manually from database');
          console.log('   3. Use different email/phone in .env file');
-         console.log('\n📝 To delete: db.admins.deleteOne({email: "admin@onesolutiontravel.com"})');
+         console.log('\n📝 To delete: db.admins.deleteOne({email: "admin@1solutiontravel.com"})');
          process.exit(0);
       }
 
@@ -78,7 +78,7 @@ const seedAdmin = async () => {
 
       console.log('\n📡 API ENDPOINT:');
       console.log('   POST http://localhost:3000/api/admin/login');
-      console.log('   Body: { "email": "admin@onesolutiontravel.com", "password": "Admin@123" }');
+      console.log('   Body: { "email": "admin@1solutiontravel.com", "password": "Admin@123" }');
 
       console.log('\n⚠️  SECURITY REMINDERS:');
       console.log('   • Change the default password immediately');
@@ -94,7 +94,7 @@ const seedAdmin = async () => {
       console.error(`   ${error.message}`);
 
       if (error.code === 11000) {
-         console.error('\n💡 Duplicate key error - Admin with this email/phone already exists');
+         console.error('\n Duplicate key error - Admin with this email/phone already exists');
       }
 
       console.error('\n📝 Troubleshooting:');

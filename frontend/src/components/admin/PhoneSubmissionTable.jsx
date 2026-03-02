@@ -51,6 +51,7 @@ const PhoneSubmissionTable = ({
                         <Checkbox checked={isAllSelected} onCheckedChange={onSelectAll} />
                      </TableHead>
                      <TableHead>Phone Number</TableHead>
+                     <TableHead>Email</TableHead>
                      <TableHead>Campaign ID</TableHead>
                      <TableHead>Source</TableHead>
                      <TableHead>Status</TableHead>
@@ -68,6 +69,7 @@ const PhoneSubmissionTable = ({
                            />
                         </TableCell>
                         <TableCell className="font-medium font-mono">{submission.phone}</TableCell>
+                        <TableCell className="text-sm">{submission.email || '—'}</TableCell>
                         <TableCell>{submission.campaignId || 'general'}</TableCell>
                         <TableCell>{submission.source || 'marketing_campaign'}</TableCell>
                         <TableCell>
@@ -132,6 +134,12 @@ const PhoneSubmissionTable = ({
 
                   {/* Details Grid */}
                   <div className="space-y-2 text-sm">
+                     <div className="flex justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">Email:</span>
+                        <span className="text-gray-900 dark:text-white truncate ml-2 max-w-[60%]">
+                           {submission.email || '—'}
+                        </span>
+                     </div>
                      <div className="flex justify-between">
                         <span className="text-gray-600 dark:text-gray-400">Source:</span>
                         <span className="text-gray-900 dark:text-white truncate ml-2 max-w-[60%]">

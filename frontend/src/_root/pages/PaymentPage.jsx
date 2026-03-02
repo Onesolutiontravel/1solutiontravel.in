@@ -21,6 +21,8 @@ import {
    CarouselItem,
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 /**
  * PaymentPage Component
@@ -78,6 +80,7 @@ const PaymentPage = () => {
 
    return (
       <div className='min-h-screen bg-white dark:bg-black'>
+         <SEOHead title={PAGE_SEO['/payment'].title} description={PAGE_SEO['/payment'].description} noindex={true} />
          {/* Hero Section */}
          <section className='relative h-[60vh] min-h-[500px] flex items-center justify-center overflow-hidden pt-16'>
             {/* Background Image */}

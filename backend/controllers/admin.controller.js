@@ -1,4 +1,5 @@
 import Admin from '../models/admin.model.js';
+import { sendAdminOTPEmail, sendAdminForgotPasswordOTPEmail } from '../utils/emailQueue.js';
 import Package from '../models/package.model.js';
 import User from '../models/user.model.js';
 import FlightBooking from '../models/flightbooking.model.js';
@@ -12,7 +13,7 @@ import PhoneSubmission from '../models/phonesubmission.model.js';
 import Enquiry from '../models/enquiry.model.js';
 import TripRequest from '../models/triprequest.js';
 
-// @desc    Admin login with email/phone and password
+// @desc    Admin login — validates credentials and sends OTP (2FA)
 // @route   POST /api/admin/login
 // @access  Public
 export const adminLogin = async (req, res) => {
@@ -27,15 +28,10 @@ export const adminLogin = async (req, res) => {
          });
       }
 
-      // Build query to find admin by email or phone
-      const query = {};
-      if (email) query.email = email;
-      if (phone) query.phone = phone;
-
-      // Find admin with password field
+      // Find admin with password + OTP rate-limit fields
       const admin = await Admin.findOne({
          $or: [{ email }, { phone }]
-      }).select('+password +accessToken');
+      }).select('+password +otpRequestCount +otpRequestsResetAt +lastOTPSent');
 
       if (!admin) {
          return res.status(401).json({
@@ -53,18 +49,119 @@ export const adminLogin = async (req, res) => {
          });
       }
 
-      // Generate new token (this invalidates old session - one-time login)
+      // Password valid — now send OTP for 2FA
+      const rateLimitCheck = admin.canRequestOTP();
+      if (!rateLimitCheck.allowed) {
+         return res.status(429).json({
+            success: false,
+            message: rateLimitCheck.message,
+            timeRemaining: rateLimitCheck.timeRemaining,
+         });
+      }
+
+      const otp = admin.generateOTP();
+      admin.incrementOTPRequest();
+      await admin.save();
+
+      // Send OTP email (fire-and-forget)
+      sendAdminOTPEmail(admin.email, otp);
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] Admin OTP for ${admin.email}: ${otp}`);
+      }
+
+      res.status(200).json({
+         success: true,
+         needsOTP: true,
+         adminId: admin._id,
+         message: 'OTP sent to your registered email',
+      });
+
+   } catch (error) {
+      console.error('Admin login error:', error);
+      res.status(500).json({
+         success: false,
+         message: 'Login failed',
+         error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+   }
+};
+
+// @desc    Verify admin OTP (2FA step 2) — issues token on success
+// @route   POST /api/admin/verify-otp
+// @access  Public
+export const adminVerifyOTP = async (req, res) => {
+   try {
+      const { adminId, otp } = req.body;
+
+      if (!adminId || !otp) {
+         return res.status(400).json({
+            success: false,
+            message: 'Admin ID and OTP are required',
+         });
+      }
+
+      // Validate adminId format
+      if (!adminId.match(/^[0-9a-fA-F]{24}$/)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid admin ID format',
+         });
+      }
+
+      // Validate OTP format (6 digits)
+      if (!otp.match(/^[0-9]{6}$/)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid OTP format. OTP must be 6 digits',
+         });
+      }
+
+      // Find admin with OTP data
+      const admin = await Admin.findById(adminId).select('+otp +otpExpiry +otpAttempts');
+
+      if (!admin) {
+         return res.status(404).json({
+            success: false,
+            message: 'Admin not found',
+         });
+      }
+
+      // Check attempts limit (max 5)
+      if (admin.otpAttempts >= 5) {
+         return res.status(429).json({
+            success: false,
+            message: 'Maximum verification attempts exceeded. Please request a new OTP.',
+         });
+      }
+
+      // Verify OTP
+      if (!admin.verifyOTP(otp)) {
+         admin.otpAttempts += 1;
+         await admin.save();
+
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid or expired OTP',
+            attemptsRemaining: 5 - admin.otpAttempts,
+         });
+      }
+
+      // OTP verified — clear OTP and reset rate limiting
+      await admin.clearOTP();
+      admin.resetOTPAttempts();
+
+      // Generate token (invalidates old session — single active login)
       const token = await admin.saveAccessToken();
 
       // Set cookie
       res.cookie('adminToken', token, {
          httpOnly: true,
-         secure: true, // Required for sameSite: 'none'
-         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // 'none' for cross-domain
-         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+         secure: true,
+         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
-      // Remove sensitive data
       const adminResponse = admin.toJSON();
 
       res.status(200).json({
@@ -75,10 +172,80 @@ export const adminLogin = async (req, res) => {
       });
 
    } catch (error) {
-      console.error('Admin login error:', error);
+      console.error('Admin verify OTP error:', error);
       res.status(500).json({
          success: false,
-         message: 'Login failed',
+         message: 'Failed to verify OTP',
+         error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+   }
+};
+
+// @desc    Resend admin OTP
+// @route   POST /api/admin/resend-otp
+// @access  Public
+export const adminResendOTP = async (req, res) => {
+   try {
+      const { adminId } = req.body;
+
+      if (!adminId) {
+         return res.status(400).json({
+            success: false,
+            message: 'Admin ID is required',
+         });
+      }
+
+      if (!adminId.match(/^[0-9a-fA-F]{24}$/)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid admin ID format',
+         });
+      }
+
+      // Find admin with rate-limit fields
+      const admin = await Admin.findById(adminId).select('+otpRequestCount +otpRequestsResetAt +lastOTPSent');
+
+      if (!admin) {
+         return res.status(404).json({
+            success: false,
+            message: 'Admin not found',
+         });
+      }
+
+      // Check rate limiting
+      const rateLimitCheck = admin.canRequestOTP();
+      if (!rateLimitCheck.allowed) {
+         return res.status(429).json({
+            success: false,
+            message: rateLimitCheck.message,
+            timeRemaining: rateLimitCheck.timeRemaining,
+         });
+      }
+
+      // Generate new OTP
+      const otp = admin.generateOTP();
+      admin.incrementOTPRequest();
+      admin.otpAttempts = 0; // Reset attempts on new OTP
+      await admin.save();
+
+      // Send OTP email (fire-and-forget)
+      sendAdminOTPEmail(admin.email, otp);
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] Admin resend OTP for ${admin.email}: ${otp}`);
+      }
+
+      res.status(200).json({
+         success: true,
+         message: 'OTP resent successfully',
+         requestsRemaining: 5 - admin.otpRequestCount,
+      });
+
+   } catch (error) {
+      console.error('Admin resend OTP error:', error);
+      res.status(500).json({
+         success: false,
+         message: 'Failed to resend OTP',
          error: process.env.NODE_ENV === 'development' ? error.message : undefined,
       });
    }
@@ -263,8 +430,8 @@ export const getDashboardStats = async (req, res) => {
          { key: 'train', label: 'New Train Bookings', count: bookings.train.new, link: '/admin/bookings/train' },
          { key: 'hotel', label: 'New Hotel Bookings', count: bookings.hotel.new, link: '/admin/bookings/hotel' },
          { key: 'packageReq', label: 'Pending Package Requests', count: val(pkgReqPending), link: '/admin/package-requests' },
-         { key: 'affiliation', label: 'Pending Affiliation Requests', count: val(affiliationPending), link: '/admin/affiliations' },
-         { key: 'phone', label: 'Pending Call Requests', count: val(phonePending), link: '/admin/phone-submissions' },
+         { key: 'affiliation', label: 'Pending Affiliation Requests', count: val(affiliationPending), link: '/admin/affiliation-requests' },
+         { key: 'phone', label: 'Pending Call Requests', count: val(phonePending), link: '/admin/phones-requests' },
          { key: 'enquiry', label: 'Pending Enquiries', count: val(enquiryPending), link: '/admin/enquiries' },
          { key: 'trip', label: 'Pending Trip Requests', count: val(tripPending), link: '/admin/trip-requests' },
       ].filter((item) => item.count > 0);
@@ -296,6 +463,181 @@ export const getDashboardStats = async (req, res) => {
       res.status(500).json({
          success: false,
          message: 'Failed to fetch dashboard stats',
+         error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+   }
+};
+
+// @desc    Admin forgot password — sends OTP to registered email
+// @route   POST /api/admin/forgot-password
+// @access  Public
+export const adminForgotPassword = async (req, res) => {
+   try {
+      const { email } = req.body;
+
+      // Validate input
+      if (!email) {
+         return res.status(400).json({
+            success: false,
+            message: 'Please provide your email address',
+         });
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Please provide a valid email address',
+         });
+      }
+
+      // Find admin by email with rate-limit fields
+      const admin = await Admin.findOne({ email: email.toLowerCase() })
+         .select('+otpRequestCount +otpRequestsResetAt +lastOTPSent');
+
+      if (!admin) {
+         // Return generic success to prevent email enumeration
+         return res.status(200).json({
+            success: true,
+            message: 'If an account exists with this email, an OTP has been sent',
+         });
+      }
+
+      // Check rate limiting
+      const rateLimitCheck = admin.canRequestOTP();
+      if (!rateLimitCheck.allowed) {
+         return res.status(429).json({
+            success: false,
+            message: rateLimitCheck.message,
+            timeRemaining: rateLimitCheck.timeRemaining,
+         });
+      }
+
+      // Generate OTP and increment request counter
+      const otp = admin.generateOTP();
+      admin.incrementOTPRequest();
+      admin.otpAttempts = 0; // Reset attempts for new OTP
+      await admin.save();
+
+      // Send forgot password OTP email (fire-and-forget)
+      sendAdminForgotPasswordOTPEmail(admin.email, otp);
+
+      if (process.env.NODE_ENV === 'development') {
+         console.log(`📧 [DEV] Admin forgot password OTP for ${admin.email}: ${otp}`);
+      }
+
+      res.status(200).json({
+         success: true,
+         adminId: admin._id,
+         message: 'OTP sent to your registered email',
+      });
+
+   } catch (error) {
+      console.error('Admin forgot password error:', error);
+      res.status(500).json({
+         success: false,
+         message: 'Failed to process forgot password request',
+         error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      });
+   }
+};
+
+// @desc    Admin reset password — verifies OTP and sets new password
+// @route   POST /api/admin/reset-password
+// @access  Public
+export const adminResetPassword = async (req, res) => {
+   try {
+      const { adminId, otp, newPassword } = req.body;
+
+      // Validate input
+      if (!adminId || !otp || !newPassword) {
+         return res.status(400).json({
+            success: false,
+            message: 'Admin ID, OTP, and new password are required',
+         });
+      }
+
+      // Validate adminId format
+      if (!adminId.match(/^[0-9a-fA-F]{24}$/)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid admin ID format',
+         });
+      }
+
+      // Validate OTP format (6 digits)
+      if (!otp.match(/^[0-9]{6}$/)) {
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid OTP format. OTP must be 6 digits',
+         });
+      }
+
+      // Validate new password length
+      if (newPassword.length < 6) {
+         return res.status(400).json({
+            success: false,
+            message: 'New password must be at least 6 characters long',
+         });
+      }
+
+      // Find admin with OTP data and access token
+      const admin = await Admin.findById(adminId)
+         .select('+otp +otpExpiry +otpAttempts +accessToken');
+
+      if (!admin) {
+         return res.status(404).json({
+            success: false,
+            message: 'Admin not found',
+         });
+      }
+
+      // Check attempts limit (max 5)
+      if (admin.otpAttempts >= 5) {
+         return res.status(429).json({
+            success: false,
+            message: 'Maximum verification attempts exceeded. Please request a new OTP.',
+         });
+      }
+
+      // Verify OTP
+      if (!admin.verifyOTP(otp)) {
+         admin.otpAttempts += 1;
+         await admin.save();
+
+         return res.status(400).json({
+            success: false,
+            message: 'Invalid or expired OTP',
+            attemptsRemaining: 5 - admin.otpAttempts,
+         });
+      }
+
+      // OTP verified — update password
+      admin.password = newPassword;
+
+      // Invalidate all existing sessions
+      admin.accessToken = undefined;
+
+      // Clear OTP data
+      await admin.clearOTP();
+      admin.resetOTPAttempts();
+
+      await admin.save();
+
+      // Clear cookie
+      res.clearCookie('adminToken');
+
+      res.status(200).json({
+         success: true,
+         message: 'Password reset successful. Please login with your new password.',
+      });
+
+   } catch (error) {
+      console.error('Admin reset password error:', error);
+      res.status(500).json({
+         success: false,
+         message: 'Failed to reset password',
          error: process.env.NODE_ENV === 'development' ? error.message : undefined,
       });
    }

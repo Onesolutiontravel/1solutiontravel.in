@@ -1,9 +1,16 @@
 import React from 'react'
 import { FileText } from 'lucide-react'
+import { SEOHead } from '@/components'
+import { PAGE_SEO } from '@/utils/seo'
 
 const TermsConditions = () => {
    return (
       <div className='min-h-screen bg-gradient-to-b from-white to-neutral-50 dark:from-black dark:to-neutral-950'>
+         <SEOHead
+            title={PAGE_SEO['/terms-conditions'].title}
+            description={PAGE_SEO['/terms-conditions'].description}
+            canonical='https://1solutiontravel.com/terms-conditions'
+         />
          {/* Hero Section */}
          <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
             <div

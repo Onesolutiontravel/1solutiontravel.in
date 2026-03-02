@@ -268,7 +268,7 @@ const Dashbord = () => {
                 icon={Briefcase}
                 iconBg="bg-orange-500/10"
                 iconColor="text-orange-600"
-                href="/admin/affiliations"
+                href="/admin/affiliation-requests"
                 badge={stats?.affiliationRequests?.pending}
               />
               <StatCard
@@ -277,7 +277,7 @@ const Dashbord = () => {
                 icon={Phone}
                 iconBg="bg-cyan-500/10"
                 iconColor="text-cyan-600"
-                href="/admin/phone-submissions"
+                href="/admin/phones-requests"
                 badge={stats?.phoneSubmissions?.pending}
               />
               <StatCard

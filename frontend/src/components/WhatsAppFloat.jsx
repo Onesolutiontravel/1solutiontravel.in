@@ -53,7 +53,7 @@ const WhatsAppFloat = ({ phoneNumber = '+916296869329', message = 'Hello! I woul
 
          {/* WhatsApp Dialog */}
          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md bg-green-50 dark:bg-neutral-950 border border-green-200 dark:border-green-900 shadow-xl">
                <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                      <svg
@@ -73,7 +73,7 @@ const WhatsAppFloat = ({ phoneNumber = '+916296869329', message = 'Hello! I woul
 
                <div className="space-y-4 py-4">
                   {/* Phone Number Display */}
-                  <div className="rounded-lg border bg-muted/50 p-4">
+                  <div className="rounded-lg border border-green-200 dark:border-green-900 bg-green-100 dark:bg-green-950 p-4">
                      <p className="text-sm font-medium text-muted-foreground">Our WhatsApp Number</p>
                      <p className="mt-1 text-lg font-semibold">{phoneNumber}</p>
                   </div>

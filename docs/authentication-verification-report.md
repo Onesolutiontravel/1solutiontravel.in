@@ -25,7 +25,7 @@
 
 ---
 
-## 🔒 Security Features Implemented
+##  Security Features Implemented
 
 ### 1. **Email-Only Authentication**
 ```

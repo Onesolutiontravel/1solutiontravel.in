@@ -6,6 +6,8 @@ import { usePackages } from '@/hooks';
 import EnquiryForm from '@/components/EnquiryForm';
 import PackageCard from '@/components/PackageCard';
 import PhoneSubmitDialog from '@/components/marketing/PhoneSubmitDialog';
+import { SEOHead } from '@/components';
+import { PAGE_SEO } from '@/utils/seo';
 
 const Packages = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -88,6 +90,7 @@ const Packages = () => {
 
   return (
     <div className='min-h-screen bg-white dark:bg-black'>
+      <SEOHead title={PAGE_SEO['/packages'].title} description={PAGE_SEO['/packages'].description} canonical='https://1solutiontravel.com/packages' />
       {/* Hero Section */}
       <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
         {/* Background Image */}
