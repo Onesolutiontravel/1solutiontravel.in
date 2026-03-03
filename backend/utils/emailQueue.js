@@ -26,12 +26,14 @@ const queueEmail = (to, template) => {
       html: template.html,
    }).then((result) => {
       if (result.success) {
-         console.log(`📧 Email sent to ${to} (${template.subject}) [attempt ${result.attempt}]`);
+         if (process.env.NODE_ENV !== 'production') {
+            console.log(`📧 Email sent to ${to} (${template.subject}) [attempt ${result.attempt}]`);
+         }
       } else {
-         console.error(`📧 Email FAILED to ${to}: ${result.error}`);
+         console.error(`Email FAILED to ${to}: ${result.error}`);
       }
    }).catch((err) => {
-      console.error(`📧 Email queue error for ${to}:`, err.message);
+      console.error(`Email queue error for ${to}:`, err.message);
    });
 };
 

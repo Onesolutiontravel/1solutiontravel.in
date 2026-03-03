@@ -98,7 +98,9 @@ export const verifyEmailConfig = async () => {
       const transporter = createTransporter();
       await transporter.verify();
       transporter.close();
-      console.log('✅ SMTP configuration verified successfully');
+      if (process.env.NODE_ENV !== 'production') {
+         console.log('✅ SMTP configuration verified successfully');
+      }
       return { success: true };
    } catch (error) {
       console.error('❌ SMTP configuration verification failed:', error.message);

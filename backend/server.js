@@ -64,11 +64,9 @@ app.use(ExpressMongoSanitize());
 // Prevent HTTP parameter pollution
 app.use(hpp());
 
-// Logging middleware
+// Logging middleware — only in development (nginx handles access logs in production)
 if (process.env.NODE_ENV === 'development') {
    app.use(morgan('dev'));
-} else {
-   app.use(morgan('combined'));
 }
 
 // CORS configuration - allow everything in development for easier local testing
@@ -264,8 +262,7 @@ const startServer = async () => {
 
       // Start Express server
       app.listen(PORT, () => {
-         console.log(`🚀 Server is running on port ${PORT}`);
-         console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
+         console.log(`Server started on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
       });
    } catch (error) {
       console.error('Failed to start server:', error);
