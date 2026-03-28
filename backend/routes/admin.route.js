@@ -9,7 +9,9 @@ import {
    changeAdminPassword,
    adminLogout,
    getDashboardStats,
+   getAllUsers,
 } from '../controllers/admin.controller.js';
+import { adminAuthLimiter } from '../middleware/rateLimiters.js';
 import {
    createPackage,
    getAllPackages,
@@ -60,10 +62,10 @@ import { isAuthenticatedAdmin } from '../middleware/auth.middleware.js';
 const router = express.Router();
 
 // Public routes
-router.post('/login', adminLogin);
+router.post('/login', adminAuthLimiter, adminLogin);
 router.post('/verify-otp', adminVerifyOTP);
-router.post('/resend-otp', adminResendOTP);
-router.post('/forgot-password', adminForgotPassword);
+router.post('/resend-otp', adminAuthLimiter, adminResendOTP);
+router.post('/forgot-password', adminAuthLimiter, adminForgotPassword);
 router.post('/reset-password', adminResetPassword);
 
 // Protected routes (require admin authentication)
@@ -71,6 +73,9 @@ router.get('/dashboard/stats', isAuthenticatedAdmin, getDashboardStats);
 router.get('/me', isAuthenticatedAdmin, getAdminProfile);
 router.put('/change-password', isAuthenticatedAdmin, changeAdminPassword);
 router.post('/logout', isAuthenticatedAdmin, adminLogout);
+
+// User Management routes (Admin only)
+router.get('/users', isAuthenticatedAdmin, getAllUsers);
 
 // Package CRUD routes (Admin only)
 router.post('/packages', isAuthenticatedAdmin, createPackage);

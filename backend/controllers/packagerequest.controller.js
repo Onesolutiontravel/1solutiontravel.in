@@ -5,6 +5,7 @@ import TrainBooking from '../models/trainbooking.model.js';
 import BusBooking from '../models/busbooking.model.js';
 import CarBooking from '../models/carbooking.model.js';
 import HotelBooking from '../models/hotelbooking.model.js';
+import { sendPackageRequestConfirmationEmail } from '../utils/emailQueue.js';
 
 // ==================== CLIENT SIDE (PUBLIC) ====================
 
@@ -150,6 +151,20 @@ export const createPackageRequest = async (req, res) => {
             bookingIds,
          },
       });
+
+      // Fire-and-forget confirmation email
+      if (email) {
+         const linkedBookings = Object.keys(bookingIds)
+            .map(k => k.replace('BookingId', '').replace(/^./, c => c.toUpperCase()))
+            .join(', ');
+         sendPackageRequestConfirmationEmail(email, name, [
+            { label: 'Reference', value: packageRequest.bookingReference },
+            { label: 'Package', value: packageData.title },
+            { label: 'Travel Date', value: new Date(travelDate).toLocaleDateString() },
+            { label: 'Passengers', value: `${passengers.adults || 0} Adults, ${passengers.children || 0} Children, ${passengers.seniors || 0} Seniors` },
+            { label: 'Linked Bookings', value: linkedBookings || null },
+         ]);
+      }
    } catch (error) {
       console.error('Create package request error:', error);
 

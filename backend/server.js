@@ -172,8 +172,8 @@ app.get('/api/health', (req, res) => {
    });
 });
 
-// Welcome route
-app.use('/', (req, res) => {
+// Welcome route — GET / only; all other unmatched routes fall to the 404 handler
+app.get('/', (req, res) => {
    res.status(200).json({
       status: 'OK',
       message: 'Welcome to the API',

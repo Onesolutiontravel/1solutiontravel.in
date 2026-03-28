@@ -218,7 +218,7 @@ const TermsConditions = () => {
                      Email: Booking@1solutiontravel.com
                   </p>
                   <p className='text-base font-medium dark:text-white'>
-                     Email: support@1solutiontravel.com
+                     Email: Support@1solutiontravel.com
                   </p>
                   <p className='text-base font-medium dark:text-white'>
                      Phone: +91 62968 69329 / +91 96473 64358

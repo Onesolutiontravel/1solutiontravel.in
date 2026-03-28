@@ -1,4 +1,5 @@
 import TripRequest from '../models/triprequest.js';
+import { sendTripRequestConfirmationEmail } from '../utils/emailQueue.js';
 
 // @desc    Create a new trip planning request (Public)
 // @route   POST /api/trip/request
@@ -30,6 +31,15 @@ export const createTripRequest = async (req, res) => {
          message: 'Trip planning request submitted successfully. We will contact you soon!',
          data: tripRequest,
       });
+
+      // Fire-and-forget confirmation email
+      if (email) {
+         sendTripRequestConfirmationEmail(email, name, [
+            { label: 'Destination', value: destination },
+            { label: 'Description', value: description.length > 150 ? description.substring(0, 150) + '...' : description },
+            { label: 'Phone', value: phone },
+         ]);
+      }
    } catch (error) {
       console.error('Create trip request error:', error);
 

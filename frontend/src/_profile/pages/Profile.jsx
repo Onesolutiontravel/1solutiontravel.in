@@ -110,7 +110,7 @@ const Profile = () => {
          case 'train':
             return `${booking.fromStation || 'N/A'} → ${booking.toStation || 'N/A'}`;
          case 'hotel':
-            return `${booking.destination || 'N/A'}`;
+            return `${booking.fromCity || booking.from || 'N/A'} → ${booking.destination || 'N/A'}`;
          case 'package':
             return booking.packageId?.title || booking.packageTitle || 'N/A';
          default:
@@ -120,6 +120,17 @@ const Profile = () => {
 
    // Get passenger count based on booking type
    const getPassengerCount = (booking) => {
+      // Hotels use roomDetails array instead of passengers object
+      if (booking.bookingType === 'hotel' && booking.roomDetails?.length > 0) {
+         const rooms = booking.roomDetails.length;
+         const totalAdults = booking.roomDetails.reduce((sum, r) => sum + (r.adults || 0), 0);
+         const totalChildren = booking.roomDetails.reduce((sum, r) => sum + (r.children || 0), 0);
+         const parts = [`${rooms} Room${rooms > 1 ? 's' : ''}`];
+         if (totalAdults > 0) parts.push(`${totalAdults} Adult${totalAdults > 1 ? 's' : ''}`);
+         if (totalChildren > 0) parts.push(`${totalChildren} Child${totalChildren > 1 ? 'ren' : ''}`);
+         return parts.join(', ');
+      }
+
       if (!booking.passengers) return 'N/A';
 
       const { adults = 0, children = 0, seniors = 0 } = booking.passengers;

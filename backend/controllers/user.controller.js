@@ -1,5 +1,5 @@
 import User from '../models/user.model.js';
-import { sendOTPEmail, sendWelcomeEmail } from '../utils/emailQueue.js';
+import { sendOTPEmail, sendWelcomeEmail, sendPasswordResetSuccessEmail } from '../utils/emailQueue.js';
 import FlightBooking from '../models/flightbooking.model.js';
 import CarBooking from '../models/carbooking.model.js';
 import BusBooking from '../models/busbooking.model.js';
@@ -571,6 +571,9 @@ export const resetPassword = async (req, res) => {
       user.password = newPassword;
       user.accessToken = undefined; // Kills all active logins
       await user.clearOTP(); // Clears OTP fields and saves
+
+      // Send password changed confirmation email (fire-and-forget)
+      sendPasswordResetSuccessEmail(user.email, user.name);
 
       res.clearCookie('token');
 

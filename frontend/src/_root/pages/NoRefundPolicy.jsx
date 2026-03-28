@@ -235,7 +235,7 @@ const NoRefundPolicy = () => {
                      Email: Booking@1solutiontravel.com
                   </p>
                   <p className='text-base font-medium dark:text-white mb-1'>
-                     Email: support@1solutiontravel.com
+                     Email: Support@1solutiontravel.com
                   </p>
                   <p className='text-base font-medium dark:text-white'>
                      Phone: +91 62968 69329 / +91 96473 64358

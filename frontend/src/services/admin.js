@@ -943,6 +943,24 @@ export const adminGetPackageRequestStats = async () => {
 };
 
 // ============================================
+// ADMIN USER MANAGEMENT API SERVICES
+// ============================================
+
+/**
+ * Get all users with pagination and filtering (Admin)
+ * @param {Object} params - Query parameters (search, status, startDate, endDate, page, limit, sortBy, order)
+ * @returns {Promise} API response
+ */
+export const adminGetAllUsers = async (params = {}) => {
+   try {
+      const response = await axiosInstance.get('/admin/users', { params });
+      return response.data;
+   } catch (error) {
+      throw error;
+   }
+};
+
+// ============================================
 // ADMIN PAYMENT MANAGEMENT API SERVICES
 // ============================================
 

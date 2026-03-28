@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useLoginUser } from '@/hooks';
 import { useQueryClient } from '@tanstack/react-query';
@@ -153,30 +153,6 @@ const LoginForm = ({ onClose }) => {
                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                </div>
-            </div>
-
-            {/* Terms and Conditions Checkbox */}
-            <div className='flex items-start space-x-2'>
-               <input
-                  type='checkbox'
-                  id='login-terms'
-                  className='mt-1 h-4 w-4 rounded border-gray-300'
-                  required
-               />
-               <label htmlFor='login-terms' className='text-xs text-muted-foreground leading-relaxed'>
-                  I agree to the{' '}
-                  <Link to='/privacy-policy' className='text-primary hover:underline'>
-                     Privacy Policy
-                  </Link>
-                  ,{' '}
-                  <Link to='/terms-conditions' className='text-primary hover:underline'>
-                     User Agreement
-                  </Link>{' '}
-                  and{' '}
-                  <Link to='/terms-conditions' className='text-primary hover:underline'>
-                     Terms & Conditions
-                  </Link>
-               </label>
             </div>
 
             {isError && errorMessage && (

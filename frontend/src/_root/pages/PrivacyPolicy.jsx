@@ -192,7 +192,7 @@ const PrivacyPolicy = () => {
                         <div>
                            <p className='text-sm text-muted-foreground'>Email</p>
                            <p className='text-base font-medium dark:text-white'>Booking@1solutiontravel.com</p>
-                           <p className='text-base font-medium dark:text-white'>support@1solutiontravel.com</p>
+                           <p className='text-base font-medium dark:text-white'>Support@1solutiontravel.com</p>
                         </div>
                      </div>
                      <div className='flex items-center gap-3'>

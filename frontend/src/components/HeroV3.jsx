@@ -3,7 +3,7 @@ import { MapPin, Phone } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import PlanTripForm from "./PlanTripForm";
-import SearchDropdown from "./SearchDropdown";
+import PackageHotelRequest from "./booking/PackageHotelRequest";
 import GradientText from "./GradientText";
 
 // Hero images — high-quality Cloudinary assets
@@ -178,14 +178,21 @@ export function HeroV3() {
                               Plan Your Trip
                            </button>
 
-                           {/* Secondary: Call To Contact */}
+                           {/* Secondary: Call on mobile, Packages on desktop */}
                            <a
                               href="tel:+916296869329"
-                              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs sm:text-sm md:text-base font-medium px-4 py-2.5 sm:px-5 sm:py-3 md:px-7 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                              className="lg:hidden inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs sm:text-sm font-medium px-4 py-2.5 sm:px-5 sm:py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                            >
                               <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Call To Contact
                            </a>
+                           <button
+                              onClick={() => navigate("/packages")}
+                              className="hidden lg:inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm md:text-base font-medium px-5 py-3 md:px-7 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                           >
+                              <MapPin className="w-4 h-4" />
+                              Explore Packages
+                           </button>
                         </div>
                      </motion.div>
 
@@ -230,7 +237,7 @@ export function HeroV3() {
                transition={{ duration: 0.6, delay: 0.4 }}
                className="relative z-[60] w-full container mx-auto px-4 md:px-8 lg:px-12 xl:px-16 pb-8 lg:pb-12"
             >
-               <SearchDropdown />
+               <PackageHotelRequest />
             </motion.div>
 
          </div>

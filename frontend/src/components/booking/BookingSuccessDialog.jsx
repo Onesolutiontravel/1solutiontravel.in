@@ -18,16 +18,6 @@ const BookingSuccessDialog = ({ open, onClose, bookingReference, packageTitle })
    return (
       <Dialog open={open} onOpenChange={onClose}>
          <DialogContent className='sm:max-w-md'>
-            <DialogHeader>
-               <div className='flex justify-end'>
-                  <button
-                     onClick={onClose}
-                     className='text-muted-foreground hover:text-foreground transition-colors'
-                  >
-                     <X className='w-5 h-5' />
-                  </button>
-               </div>
-            </DialogHeader>
 
             <div className='flex flex-col items-center justify-center py-6 space-y-6'>
                {/* Success Icon */}

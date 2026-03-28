@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { useAdminGetAllGalleryItems, useAdminDeleteGalleryItem, useAdminBulkDeleteGalleryItems } from '@/hooks';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+   Dialog,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from '@/components/ui/dialog';
+import { MapPin, Calendar, User, Tag, Eye } from 'lucide-react';
 import GalleryFormDialog from '@/components/admin/GalleryFormDialog';
 import GalleryFilters from '@/components/admin/GalleryFilters';
 import GalleryTable from '@/components/admin/GalleryTable';
@@ -25,6 +34,7 @@ const AdminGallery = () => {
    const [dialogOpen, setDialogOpen] = useState(false);
    const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
    const [selectedIds, setSelectedIds] = useState([]);
+   const [viewItem, setViewItem] = useState(null);
 
    // Build query params for API
    const queryParams = {
@@ -101,9 +111,7 @@ const AdminGallery = () => {
    };
 
    const handleViewGalleryItem = (item) => {
-      // TODO: Implement view gallery item details
-      console.log('View gallery item:', item);
-      toast.info('View gallery item feature coming soon!');
+      setViewItem(item);
    };
 
    const handleDeleteGalleryItem = (item) => {
@@ -308,6 +316,7 @@ const AdminGallery = () => {
                   <GalleryTable
                      items={galleryItems}
                      onEdit={handleEditGalleryItem}
+                     onView={handleViewGalleryItem}
                      onDelete={handleDeleteGalleryItem}
                      selectedIds={selectedIds}
                      onSelectChange={handleSelectChange}
@@ -336,6 +345,137 @@ const AdminGallery = () => {
             galleryData={selectedGalleryItem}
             onSuccess={handleGalleryItemSuccess}
          />
+
+         {/* View Gallery Item Dialog */}
+         <Dialog open={!!viewItem} onOpenChange={(open) => !open && setViewItem(null)}>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+               <DialogHeader>
+                  <DialogTitle className="text-xl">Gallery Item Details</DialogTitle>
+               </DialogHeader>
+
+               {viewItem && (
+                  <div className="space-y-5 mt-2">
+                     {/* Image */}
+                     {viewItem.image && (
+                        <div className="rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                           <img
+                              src={viewItem.image}
+                              alt={viewItem.title}
+                              className="w-full max-h-80 object-cover"
+                           />
+                        </div>
+                     )}
+
+                     {/* Title & Status */}
+                     <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                           {viewItem.title}
+                        </h3>
+                        <Badge variant={viewItem.isActive ? 'default' : 'secondary'}>
+                           {viewItem.isActive ? 'Active' : 'Inactive'}
+                        </Badge>
+                     </div>
+
+                     {/* Info Grid */}
+                     <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                           <div className="flex items-center gap-2 mb-1">
+                              <MapPin className="h-4 w-4 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Location</p>
+                           </div>
+                           <p className="text-sm font-medium">{viewItem.location}</p>
+                        </div>
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                           <div className="flex items-center gap-2 mb-1">
+                              <Calendar className="h-4 w-4 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Date</p>
+                           </div>
+                           <p className="text-sm font-medium">{viewItem.date}</p>
+                        </div>
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                           <div className="flex items-center gap-2 mb-1">
+                              <Tag className="h-4 w-4 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Category</p>
+                           </div>
+                           <Badge variant="outline">{viewItem.category}</Badge>
+                        </div>
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                           <div className="flex items-center gap-2 mb-1">
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Aspect Ratio</p>
+                           </div>
+                           <p className="text-sm font-medium">{viewItem.aspectRatio || '4/3'}</p>
+                        </div>
+                     </div>
+
+                     {/* Optional Fields */}
+                     {(viewItem.batch || viewItem.clientName) && (
+                        <div className="grid grid-cols-2 gap-3">
+                           {viewItem.batch && (
+                              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                                 <p className="text-xs text-muted-foreground mb-1">Batch</p>
+                                 <p className="text-sm font-medium">{viewItem.batch}</p>
+                              </div>
+                           )}
+                           {viewItem.clientName && (
+                              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                                 <div className="flex items-center gap-2 mb-1">
+                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    <p className="text-xs text-muted-foreground">Client</p>
+                                 </div>
+                                 <p className="text-sm font-medium">{viewItem.clientName}</p>
+                              </div>
+                           )}
+                        </div>
+                     )}
+
+                     {/* Description */}
+                     {viewItem.description && (
+                        <div>
+                           <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Description</h4>
+                           <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                              {viewItem.description}
+                           </p>
+                        </div>
+                     )}
+
+                     {/* Tags */}
+                     {viewItem.tags?.length > 0 && (
+                        <div>
+                           <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Tags</h4>
+                           <div className="flex flex-wrap gap-2">
+                              {viewItem.tags.map((tag, idx) => (
+                                 <Badge key={idx} variant="secondary" className="text-xs">
+                                    {tag}
+                                 </Badge>
+                              ))}
+                           </div>
+                        </div>
+                     )}
+
+                     {/* Timestamps */}
+                     <div className="border-t pt-3 flex flex-col sm:flex-row sm:justify-between gap-1">
+                        <p className="text-xs text-muted-foreground">
+                           Created: {viewItem.createdAt ? new Date(viewItem.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                           ID: <span className="font-mono">{viewItem._id}</span>
+                        </p>
+                     </div>
+
+                     {/* Actions */}
+                     <div className="flex justify-end gap-2 pt-2">
+                        <Button variant="outline" onClick={() => setViewItem(null)}>
+                           Close
+                        </Button>
+                        <Button onClick={() => { setViewItem(null); handleEditGalleryItem(viewItem); }}>
+                           Edit Item
+                        </Button>
+                     </div>
+                  </div>
+               )}
+            </DialogContent>
+         </Dialog>
       </div>
    );
 };

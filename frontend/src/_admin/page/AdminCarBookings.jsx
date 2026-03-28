@@ -355,14 +355,7 @@ const AdminCarBookings = () => {
                <DialogHeader>
                   <div className="flex items-start justify-between">
                      <DialogTitle>Car Booking Details</DialogTitle>
-                     <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 rounded-full"
-                        onClick={handleCloseDetails}
-                     >
-                        <X className="h-4 w-4" />
-                     </Button>
+                     {/*  */}
                   </div>
                </DialogHeader>
 

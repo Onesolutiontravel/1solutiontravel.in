@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Calendar as CalendarIcon, MapPin, ArrowRight } from 'lucide-react'
+import { Calendar as CalendarIcon, ArrowRight } from 'lucide-react'
 import { format } from 'date-fns'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ import useBookingFormStorage from '@/hooks/useBookingFormStorage'
 import PassengerSelector from './PassengerSelector'
 import BookingConfirmation from './BookingConfirmation'
 import { useAuth } from '@/context/AuthContext'
+import DestinationSelector from './DestinationSelector'
 
 const TrainBookingForm = ({ themeColor = 'purple' }) => {
    const navigate = useNavigate()
@@ -118,38 +119,24 @@ const TrainBookingForm = ({ themeColor = 'purple' }) => {
             {/* From and To Stations */}
             <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                <div>
-                  <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                     <MapPin className='w-4 h-4' />
-                     From Station
-                  </label>
-                  <input
-                     type='text'
-                     placeholder='Enter departure station'
-                     value={formData.fromStation}
-                     onChange={(e) => setFormData({ ...formData, fromStation: e.target.value })}
-                     className={cn(
-                        'w-full px-4 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:border-transparent',
-                        colors.ring
-                     )}
-                     required
-                  />
+                  <div className='px-4 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'>
+                     <DestinationSelector
+                        value={formData.fromStation}
+                        onChange={(val) => setFormData({ ...formData, fromStation: val })}
+                        label='From Station'
+                        placeholder='Enter departure station'
+                     />
+                  </div>
                </div>
                <div>
-                  <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                     <MapPin className='w-4 h-4' />
-                     To Station
-                  </label>
-                  <input
-                     type='text'
-                     placeholder='Enter arrival station'
-                     value={formData.toStation}
-                     onChange={(e) => setFormData({ ...formData, toStation: e.target.value })}
-                     className={cn(
-                        'w-full px-4 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:border-transparent',
-                        colors.ring
-                     )}
-                     required
-                  />
+                  <div className='px-4 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'>
+                     <DestinationSelector
+                        value={formData.toStation}
+                        onChange={(val) => setFormData({ ...formData, toStation: val })}
+                        label='To Station'
+                        placeholder='Enter arrival station'
+                     />
+                  </div>
                </div>
             </div>
 

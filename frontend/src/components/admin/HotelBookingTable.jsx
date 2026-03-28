@@ -89,16 +89,35 @@ const HotelBookingTable = ({
       });
    };
 
+   // Format room details for display
+   const formatRoomGuests = (booking) => {
+      if (booking.roomDetails && booking.roomDetails.length > 0) {
+         const totalGuests = booking.roomDetails.reduce((sum, r) => sum + (r.adults || 0) + (r.children || 0), 0);
+         const roomCount = booking.roomDetails.length;
+         const breakdown = booking.roomDetails.map((r, i) => `R${i + 1}: ${r.adults}A${r.children > 0 ? `+${r.children}C` : ''}`).join(', ');
+         return { summary: `${roomCount} / ${totalGuests}`, breakdown };
+      }
+      const rooms = booking.rooms || 1;
+      const guests = (booking.guests?.adults || 0) + (booking.guests?.children || 0);
+      return { summary: `${rooms} / ${guests}`, breakdown: null };
+   };
+
    // Export columns configuration
    const exportColumns = [
       { header: 'Booking Reference', key: 'bookingReference', width: 20 },
       { header: 'Customer Name', key: 'customerName', width: 25, accessor: (row) => row.userId?.name || row.guestName || 'N/A' },
       { header: 'Customer Email', key: 'customerEmail', width: 30, accessor: (row) => row.userId?.email || row.guestEmail || 'N/A' },
       { header: 'Destination', key: 'destination', width: 25 },
+      { header: 'From City', key: 'fromCity', width: 20, accessor: (row) => row.fromCity || 'N/A' },
       { header: 'Check-In', key: 'checkInDate', width: 15 },
       { header: 'Check-Out', key: 'checkOutDate', width: 15 },
-      { header: 'Rooms', key: 'rooms', width: 10, accessor: (row) => row.rooms || 0 },
-      { header: 'Guests', key: 'guests', width: 10, accessor: (row) => row.guests || 0 },
+      { header: 'Rooms', key: 'rooms', width: 10, accessor: (row) => row.roomDetails?.length || row.rooms || 1 },
+      {
+         header: 'Guests', key: 'guests', width: 10, accessor: (row) => {
+            if (row.roomDetails?.length) return row.roomDetails.reduce((s, r) => s + (r.adults || 0) + (r.children || 0), 0);
+            return (row.guests?.adults || 0) + (row.guests?.children || 0);
+         }
+      },
       { header: 'Category', key: 'hotelCategory', width: 15, accessor: (row) => formatHotelCategory(row.hotelCategory) },
       { header: 'Special Requests', key: 'specialRequests', width: 30, accessor: (row) => row.specialRequests || 'None' },
    ];
@@ -133,6 +152,7 @@ const HotelBookingTable = ({
                      <TableHead>Reference</TableHead>
                      <TableHead>Customer</TableHead>
                      <TableHead>Destination</TableHead>
+                     <TableHead className="hidden xl:table-cell">From City</TableHead>
                      <TableHead className="hidden lg:table-cell">Check-In</TableHead>
                      <TableHead className="hidden lg:table-cell">Check-Out</TableHead>
                      <TableHead className="hidden xl:table-cell">Rooms/Guests</TableHead>
@@ -167,6 +187,9 @@ const HotelBookingTable = ({
                         <TableCell className="text-xs sm:text-sm truncate max-w-[120px]">
                            {booking.destination}
                         </TableCell>
+                        <TableCell className="hidden xl:table-cell text-xs sm:text-sm truncate max-w-[120px]">
+                           {booking.fromCity || '—'}
+                        </TableCell>
                         <TableCell className="hidden lg:table-cell text-xs sm:text-sm">
                            {formatDate(booking.checkInDate)}
                         </TableCell>
@@ -174,7 +197,9 @@ const HotelBookingTable = ({
                            {formatDate(booking.checkOutDate)}
                         </TableCell>
                         <TableCell className="hidden xl:table-cell text-xs sm:text-sm">
-                           {booking.rooms || 1} / {(booking.guests?.adults || 0) + (booking.guests?.children || 0)}
+                           <span title={formatRoomGuests(booking).breakdown || ''}>
+                              {formatRoomGuests(booking).summary}
+                           </span>
                         </TableCell>
                         <TableCell>
                            <Badge variant="outline" className="text-xs">
@@ -293,6 +318,9 @@ const HotelBookingTable = ({
                   <div className="py-2 border-t border-gray-200 dark:border-gray-700">
                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Destination</p>
                      <p className="text-sm font-medium truncate">{booking.destination}</p>
+                     {booking.fromCity && (
+                        <p className="text-xs text-gray-500 mt-0.5">From: {booking.fromCity}</p>
+                     )}
                   </div>
 
                   {/* Details Grid */}
@@ -308,8 +336,11 @@ const HotelBookingTable = ({
                      <div>
                         <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Rooms/Guests</p>
                         <p className="text-xs font-medium">
-                           {booking.rooms || 1} / {(booking.guests?.adults || 0) + (booking.guests?.children || 0)}
+                           {formatRoomGuests(booking).summary}
                         </p>
+                        {formatRoomGuests(booking).breakdown && (
+                           <p className="text-[10px] text-gray-500">{formatRoomGuests(booking).breakdown}</p>
+                        )}
                      </div>
                      <div>
                         <p className="text-xs text-gray-600 dark:text-gray-400 mb-1">Category</p>

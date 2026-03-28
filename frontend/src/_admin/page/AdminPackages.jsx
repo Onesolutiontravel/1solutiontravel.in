@@ -2,7 +2,14 @@ import React, { useState } from 'react';
 import { useAdminGetAllPackages, useAdminDeletePackage, useAdminBulkDeletePackages } from '@/hooks';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { RefreshCw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import {
+   Dialog,
+   DialogContent,
+   DialogHeader,
+   DialogTitle,
+} from '@/components/ui/dialog';
+import { RefreshCw, MapPin, Clock, IndianRupee, Calendar, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ExportButton } from '@/components/admin';
 import PackageFormDialog from '@/components/PackageFormDialog';
 import PackageFilters from '@/components/admin/PackageFilters';
@@ -27,6 +34,8 @@ const AdminPackages = () => {
    const [dialogOpen, setDialogOpen] = useState(false);
    const [selectedPackage, setSelectedPackage] = useState(null);
    const [selectedIds, setSelectedIds] = useState([]);
+   const [viewPackage, setViewPackage] = useState(null);
+   const [viewImageIndex, setViewImageIndex] = useState(0);
 
    // Build query params for API
    const queryParams = {
@@ -103,9 +112,8 @@ const AdminPackages = () => {
    };
 
    const handleViewPackage = (pkg) => {
-      // TODO: Implement view package details
-      console.log('View package:', pkg);
-      toast.info('View package feature coming soon!');
+      setViewPackage(pkg);
+      setViewImageIndex(0);
    };
 
    const handleDeletePackage = (pkg) => {
@@ -367,6 +375,162 @@ const AdminPackages = () => {
             packageData={selectedPackage}
             onSuccess={handlePackageSuccess}
          />
+
+         {/* View Package Details Dialog */}
+         <Dialog open={!!viewPackage} onOpenChange={(open) => !open && setViewPackage(null)}>
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+               <DialogHeader>
+                  <DialogTitle className="text-xl">Package Details</DialogTitle>
+               </DialogHeader>
+
+               {viewPackage && (
+                  <div className="space-y-6 mt-2">
+                     {/* Image Gallery */}
+                     {viewPackage.images?.length > 0 && (
+                        <div className="relative rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                           <img
+                              src={viewPackage.images[viewImageIndex]}
+                              alt={`${viewPackage.title} - Image ${viewImageIndex + 1}`}
+                              className="w-full h-64 sm:h-80 object-cover"
+                           />
+                           {viewPackage.images.length > 1 && (
+                              <>
+                                 <button
+                                    onClick={() => setViewImageIndex((prev) => (prev - 1 + viewPackage.images.length) % viewPackage.images.length)}
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-colors"
+                                 >
+                                    <ChevronLeft className="h-5 w-5" />
+                                 </button>
+                                 <button
+                                    onClick={() => setViewImageIndex((prev) => (prev + 1) % viewPackage.images.length)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-colors"
+                                 >
+                                    <ChevronRight className="h-5 w-5" />
+                                 </button>
+                                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/50 text-white text-xs px-2.5 py-1 rounded-full">
+                                    {viewImageIndex + 1} / {viewPackage.images.length}
+                                 </div>
+                              </>
+                           )}
+                        </div>
+                     )}
+
+                     {/* Thumbnail Strip */}
+                     {viewPackage.images?.length > 1 && (
+                        <div className="flex gap-2 overflow-x-auto pb-1">
+                           {viewPackage.images.map((img, idx) => (
+                              <button
+                                 key={idx}
+                                 onClick={() => setViewImageIndex(idx)}
+                                 className={`flex-shrink-0 w-16 h-16 rounded-md overflow-hidden border-2 transition-all ${idx === viewImageIndex
+                                       ? 'border-blue-500 ring-1 ring-blue-500'
+                                       : 'border-transparent opacity-60 hover:opacity-100'
+                                    }`}
+                              >
+                                 <img src={img} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+                              </button>
+                           ))}
+                        </div>
+                     )}
+
+                     {/* Title & Category */}
+                     <div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                           {viewPackage.title}
+                        </h3>
+                        {viewPackage.category && (
+                           <Badge variant="secondary" className="mt-1">
+                              <MapPin className="h-3 w-3 mr-1" />
+                              {viewPackage.category}
+                           </Badge>
+                        )}
+                     </div>
+
+                     {/* Quick Info Grid */}
+                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {viewPackage.duration && (
+                           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                              <Clock className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Duration</p>
+                              <p className="text-sm font-medium">{viewPackage.duration}</p>
+                           </div>
+                        )}
+                        {viewPackage.startingPrice != null && (
+                           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                              <IndianRupee className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
+                              <p className="text-xs text-muted-foreground">Starting Price</p>
+                              <p className="text-sm font-medium">{`\u20B9${viewPackage.startingPrice.toLocaleString()}`}</p>
+                           </div>
+                        )}
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                           <Calendar className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
+                           <p className="text-xs text-muted-foreground">Created</p>
+                           <p className="text-sm font-medium">
+                              {viewPackage.createdAt ? new Date(viewPackage.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                           </p>
+                        </div>
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-center">
+                           <Calendar className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
+                           <p className="text-xs text-muted-foreground">Updated</p>
+                           <p className="text-sm font-medium">
+                              {viewPackage.updatedAt ? new Date(viewPackage.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
+                           </p>
+                        </div>
+                     </div>
+
+                     {/* Description */}
+                     {viewPackage.description && (
+                        <div>
+                           <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Description</h4>
+                           <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                              {viewPackage.description}
+                           </p>
+                        </div>
+                     )}
+
+                     {/* Highlights */}
+                     {viewPackage.highlights?.length > 0 && (
+                        <div>
+                           <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Highlights</h4>
+                           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {viewPackage.highlights.map((highlight, idx) => (
+                                 <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
+                                    <Star className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" />
+                                    {highlight}
+                                 </li>
+                              ))}
+                           </ul>
+                        </div>
+                     )}
+
+                     {/* Package ID */}
+                     <div className="border-t pt-3">
+                        <p className="text-xs text-muted-foreground">
+                           Package ID: <span className="font-mono">{viewPackage._id}</span>
+                        </p>
+                     </div>
+
+                     {/* Actions */}
+                     <div className="flex justify-end gap-2 pt-2">
+                        <Button
+                           variant="outline"
+                           onClick={() => setViewPackage(null)}
+                        >
+                           Close
+                        </Button>
+                        <Button
+                           onClick={() => {
+                              setViewPackage(null);
+                              handleEditPackage(viewPackage);
+                           }}
+                        >
+                           Edit Package
+                        </Button>
+                     </div>
+                  </div>
+               )}
+            </DialogContent>
+         </Dialog>
       </div>
    );
 };

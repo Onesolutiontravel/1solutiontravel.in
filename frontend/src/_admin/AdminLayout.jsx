@@ -41,7 +41,9 @@ import {
    BarChart,
    MessageSquare,
    FileText,
-   Settings
+   Settings,
+   KeyRound,
+   Map
 } from 'lucide-react';
 
 const AdminLayout = () => {
@@ -88,6 +90,11 @@ const AdminLayout = () => {
          name: 'Dashboard',
          path: '/admin',
          icon: LayoutDashboard,
+      },
+      {
+         name: 'Users',
+         path: '/admin/users',
+         icon: Users,
       },
       {
          name: 'Packages',
@@ -153,6 +160,16 @@ const AdminLayout = () => {
          name: 'Payment Management',
          path: '/admin/payment',
          icon: CreditCard,
+      },
+      {
+         name: 'Change Password',
+         path: '/admin/change-password',
+         icon: KeyRound,
+      },
+      {
+         name: 'Sitemap',
+         path: '/admin/sitemap',
+         icon: Map,
       },
       {
          name: 'CRM System',

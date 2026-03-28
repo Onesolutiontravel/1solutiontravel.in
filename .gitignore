@@ -16,6 +16,8 @@ yarn-error.log*
 # Specific sensitive files
 .env.docker
 backend/.env
+backend/.env.production.template
+*.production.template
 
 # Build outputs
 dist/

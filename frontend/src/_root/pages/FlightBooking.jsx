@@ -41,7 +41,7 @@ const FlightBooking = () => {
          {/* Booking Form Section */}
          <section className='container mx-auto px-4 -mt-16 relative z-10'>
             <div className='glass-premium rounded-2xl shadow-2xl p-8 md:p-12 backdrop-blur-2xl'>
-               <h2 className='text-2xl md:text-3xl font-bold mb-8'>Search Flights</h2>
+               <h2 className='text-2xl md:text-3xl font-bold mb-8'>Book a flight</h2>
                <FlightBookingForm themeColor="blue" />
             </div>
          </section>

@@ -3,6 +3,7 @@ import CarBooking from '../models/carbooking.model.js';
 import BusBooking from '../models/busbooking.model.js';
 import TrainBooking from '../models/trainbooking.model.js';
 import HotelBooking from '../models/hotelbooking.model.js';
+import { sendBookingConfirmationEmail } from '../utils/emailQueue.js';
 
 // @desc    Create flight booking
 // @route   POST /api/bookings/flight
@@ -62,6 +63,20 @@ export const createFlightBooking = async (req, res) => {
          message: 'Flight booking request submitted successfully',
          booking,
       });
+
+      // Fire-and-forget confirmation email
+      const email = req.user?.email || guestEmail;
+      if (email) {
+         sendBookingConfirmationEmail(email, req.user?.name || guestName || 'Traveler', 'Flight', [
+            { label: 'Reference', value: booking.bookingReference },
+            { label: 'Trip Type', value: tripType },
+            { label: 'Route', value: `${from} → ${to}` },
+            { label: 'Departure', value: new Date(departureDate).toLocaleDateString() },
+            { label: 'Return', value: returnDate ? new Date(returnDate).toLocaleDateString() : null },
+            { label: 'Passengers', value: passengers ? `${passengers.adults || 0} Adults, ${passengers.children || 0} Children, ${passengers.infants || 0} Infants` : null },
+            { label: 'Class', value: flightClass },
+         ]);
+      }
 
    } catch (error) {
       console.error('Create flight booking error:', error);
@@ -123,6 +138,20 @@ export const createCarBooking = async (req, res) => {
          message: 'Car booking request submitted successfully',
          booking,
       });
+
+      // Fire-and-forget confirmation email
+      const email = req.user?.email || guestEmail;
+      if (email) {
+         sendBookingConfirmationEmail(email, req.user?.name || guestName || 'Traveler', 'Car', [
+            { label: 'Reference', value: booking.bookingReference },
+            { label: 'Pickup', value: pickupLocation },
+            { label: 'Drop-off', value: dropoffLocation },
+            { label: 'Pickup Date', value: new Date(pickupDateTime).toLocaleDateString() },
+            { label: 'Return Date', value: new Date(returnDateTime).toLocaleDateString() },
+            { label: 'Passengers', value: passengers ? `${passengers.adults || 0} Adults, ${passengers.children || 0} Children, ${passengers.seniors || 0} Seniors` : null },
+            { label: 'Car Type', value: carType },
+         ]);
+      }
 
    } catch (error) {
       console.error('Create car booking error:', error);
@@ -192,6 +221,20 @@ export const createBusBooking = async (req, res) => {
          message: 'Bus booking request submitted successfully',
          booking,
       });
+
+      // Fire-and-forget confirmation email
+      const email = req.user?.email || guestEmail;
+      if (email) {
+         sendBookingConfirmationEmail(email, req.user?.name || guestName || 'Traveler', 'Bus', [
+            { label: 'Reference', value: booking.bookingReference },
+            { label: 'Trip Type', value: tripType },
+            { label: 'Route', value: `${from} → ${to}` },
+            { label: 'Departure', value: new Date(departureDate).toLocaleDateString() },
+            { label: 'Return', value: returnDate ? new Date(returnDate).toLocaleDateString() : null },
+            { label: 'Passengers', value: passengers ? `${passengers.adults || 0} Adults, ${passengers.children || 0} Children, ${passengers.seniors || 0} Seniors` : null },
+            { label: 'Bus Type', value: busType },
+         ]);
+      }
 
    } catch (error) {
       console.error('Create bus booking error:', error);
@@ -263,6 +306,20 @@ export const createTrainBooking = async (req, res) => {
          booking,
       });
 
+      // Fire-and-forget confirmation email
+      const email = req.user?.email || guestEmail;
+      if (email) {
+         sendBookingConfirmationEmail(email, req.user?.name || guestName || 'Traveler', 'Train', [
+            { label: 'Reference', value: booking.bookingReference },
+            { label: 'Trip Type', value: tripType },
+            { label: 'Route', value: `${fromStation} → ${toStation}` },
+            { label: 'Departure', value: new Date(departureDate).toLocaleDateString() },
+            { label: 'Return', value: returnDate ? new Date(returnDate).toLocaleDateString() : null },
+            { label: 'Passengers', value: passengers ? `${passengers.adults || 0} Adults, ${passengers.children || 0} Children, ${passengers.seniors || 0} Seniors` : null },
+            { label: 'Class', value: travelClass },
+         ]);
+      }
+
    } catch (error) {
       console.error('Create train booking error:', error);
       res.status(500).json({
@@ -278,7 +335,7 @@ export const createTrainBooking = async (req, res) => {
 // @access  Public (User or Guest)
 export const createHotelBooking = async (req, res) => {
    try {
-      const { destination, checkInDate, checkOutDate, rooms, guests, hotelCategory, amenities, guestName, guestEmail, guestPhone } = req.body;
+      const { fromCity, destination, checkInDate, checkOutDate, roomDetails, rooms, guests, hotelCategory, amenities, guestName, guestEmail, guestPhone } = req.body;
 
       // Validate required fields
       if (!destination || !checkInDate || !checkOutDate) {
@@ -290,20 +347,42 @@ export const createHotelBooking = async (req, res) => {
 
       // Check if user is authenticated or guest data is provided
       const isAuthenticated = req.user && req.user._id;
-      if (!isAuthenticated && (!guestName || !guestEmail || !guestPhone)) {
+      if (!isAuthenticated && !guestPhone) {
          return res.status(400).json({
             success: false,
-            message: 'Guest name, email, and phone are required for non-authenticated bookings',
+            message: 'Phone number is required for non-authenticated bookings',
          });
+      }
+
+      // Build roomDetails: support new format or convert from legacy fields
+      let finalRoomDetails;
+      if (roomDetails && Array.isArray(roomDetails) && roomDetails.length > 0) {
+         finalRoomDetails = roomDetails.map(r => ({
+            adults: Math.min(Math.max(parseInt(r.adults) || 1, 1), 3),
+            children: Math.min(Math.max(parseInt(r.children) || 0, 0), 3),
+         }));
+      } else if (rooms || guests) {
+         // Backward compat: convert legacy flat rooms/guests to roomDetails
+         const numRooms = parseInt(rooms) || 1;
+         const totalAdults = parseInt(guests?.adults) || 1;
+         const totalChildren = parseInt(guests?.children) || 0;
+         const adultsPerRoom = Math.min(Math.ceil(totalAdults / numRooms), 3);
+         const childrenPerRoom = Math.min(Math.ceil(totalChildren / numRooms), 3);
+         finalRoomDetails = Array.from({ length: numRooms }, () => ({
+            adults: adultsPerRoom,
+            children: childrenPerRoom,
+         }));
+      } else {
+         finalRoomDetails = [{ adults: 1, children: 0 }];
       }
 
       // Create booking with user ID (if authenticated) or guest data
       const bookingData = {
+         fromCity: fromCity || undefined,
          destination,
          checkInDate,
          checkOutDate,
-         rooms,
-         guests,
+         roomDetails: finalRoomDetails,
          hotelCategory,
          amenities,
       };
@@ -311,8 +390,8 @@ export const createHotelBooking = async (req, res) => {
       if (isAuthenticated) {
          bookingData.userId = req.user._id;
       } else {
-         bookingData.guestName = guestName;
-         bookingData.guestEmail = guestEmail;
+         if (guestName) bookingData.guestName = guestName;
+         if (guestEmail) bookingData.guestEmail = guestEmail;
          bookingData.guestPhone = guestPhone;
       }
 
@@ -323,6 +402,22 @@ export const createHotelBooking = async (req, res) => {
          message: 'Hotel booking request submitted successfully',
          booking,
       });
+
+      // Fire-and-forget confirmation email
+      const email = req.user?.email || guestEmail;
+      if (email) {
+         const totalRooms = finalRoomDetails.length;
+         const totalAdults = finalRoomDetails.reduce((sum, r) => sum + r.adults, 0);
+         const totalChildren = finalRoomDetails.reduce((sum, r) => sum + r.children, 0);
+         sendBookingConfirmationEmail(email, req.user?.name || guestName || 'Traveler', 'Hotel', [
+            { label: 'Reference', value: booking.bookingReference },
+            { label: 'Route', value: fromCity ? `${fromCity} → ${destination}` : destination },
+            { label: 'Check-in', value: new Date(checkInDate).toLocaleDateString() },
+            { label: 'Check-out', value: new Date(checkOutDate).toLocaleDateString() },
+            { label: 'Rooms', value: `${totalRooms} Room${totalRooms > 1 ? 's' : ''}, ${totalAdults} Adults, ${totalChildren} Children` },
+            { label: 'Category', value: hotelCategory || undefined },
+         ]);
+      }
 
    } catch (error) {
       console.error('Create hotel booking error:', error);
@@ -918,7 +1013,7 @@ export const getAllHotelBookings = async (req, res) => {
       // Build filter object
       const filter = {};
 
-      // Search filter (booking reference, user name, email)
+      // Search filter (booking reference, user name, email, fromCity)
       if (search) {
          const users = await User.find({
             $or: [
@@ -930,7 +1025,9 @@ export const getAllHotelBookings = async (req, res) => {
 
          filter.$or = [
             { bookingReference: { $regex: search, $options: 'i' } },
-            { userId: { $in: userIds } }
+            { userId: { $in: userIds } },
+            { fromCity: { $regex: search, $options: 'i' } },
+            { guestPhone: { $regex: search, $options: 'i' } }
          ];
       }
 

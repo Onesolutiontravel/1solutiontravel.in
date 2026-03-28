@@ -60,7 +60,7 @@ export {
 } from './mutations/adminMutation';
 
 // Admin Auth query hooks
-export { useGetAdminProfile, useAdminGetDashboardStats } from './queries/adminQuery';
+export { useGetAdminProfile, useAdminGetDashboardStats, useAdminGetAllUsers } from './queries/adminQuery';
 
 // Admin Package query hooks
 export { useAdminGetAllPackages, useAdminGetPackageById } from './queries/adminPackageQuery';

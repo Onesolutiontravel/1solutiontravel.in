@@ -13,3 +13,6 @@ export { default as AdminPhonesRequest } from './AdminPhoneSubmissions';
 export { default as AdminEnquiries } from './AdminEnquiries';
 export { default as AdminTripRequests } from './AdminTripRequests';
 export { default as AdminPaymentManagement } from './AdminPaymentManagement';
+export { default as AdminChangePassword } from './AdminChangePassword';
+export { default as AdminUsers } from './AdminUsers';
+export { default as AdminSitemap } from './AdminSitemap';

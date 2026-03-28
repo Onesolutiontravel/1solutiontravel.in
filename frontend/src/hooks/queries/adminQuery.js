@@ -7,6 +7,7 @@ import {
    adminGetAllTripRequests,
    adminGetAllPhoneSubmissions,
    adminGetAllAffiliationRequests,
+   adminGetAllUsers,
 } from '@/services/admin';
 
 // ============================================
@@ -140,6 +141,29 @@ export const useAdminGetAllAffiliationRequests = (queryParams = {}, options = {}
    return useQuery({
       queryKey: [QUERY_KEYS.ADMIN_GET_ALL_AFFILIATION_REQUESTS, queryParams],
       queryFn: () => adminGetAllAffiliationRequests(queryParams),
+      staleTime: 30 * 1000, // 30 seconds
+      cacheTime: 5 * 60 * 1000, // 5 minutes cache
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      retry: 1,
+      ...options,
+   });
+};
+
+// ============================================
+// ADMIN USER QUERY HOOKS
+// ============================================
+
+/**
+ * Get all users query hook (Admin)
+ * @param {Object} queryParams - Query parameters for filtering and pagination
+ * @param {Object} options - Query options
+ * @returns {Object} Query object
+ */
+export const useAdminGetAllUsers = (queryParams = {}, options = {}) => {
+   return useQuery({
+      queryKey: [QUERY_KEYS.ADMIN_GET_ALL_USERS, queryParams],
+      queryFn: () => adminGetAllUsers(queryParams),
       staleTime: 30 * 1000, // 30 seconds
       cacheTime: 5 * 60 * 1000, // 5 minutes cache
       refetchOnWindowFocus: false,

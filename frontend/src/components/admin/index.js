@@ -14,3 +14,9 @@ export { default as GalleryTable } from './GalleryTable';
 export { default as GalleryPagination } from './GalleryPagination';
 export { default as GalleryEmptyState } from './GalleryEmptyState';
 export { default as GalleryFormDialog } from './GalleryFormDialog';
+
+// Admin Components - User Management
+export { default as UserFilters } from './UserFilters';
+export { default as UserTable } from './UserTable';
+export { default as UserPagination } from './UserPagination';
+export { default as UserEmptyState } from './UserEmptyState';

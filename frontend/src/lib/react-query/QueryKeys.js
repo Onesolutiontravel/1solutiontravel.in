@@ -89,6 +89,9 @@ export const QUERY_KEYS = {
    ADMIN_TOGGLE_GALLERY_ITEM_ACTIVE: 'adminToggleGalleryItemActive',
    ADMIN_GET_GALLERY_STATS: 'adminGetGalleryStats',
 
+   // Admin User Management Keys
+   ADMIN_GET_ALL_USERS: 'adminGetAllUsers',
+
    // Admin Enquiry Management Keys
    ADMIN_GET_ALL_ENQUIRIES: 'adminGetAllEnquiries',
    ADMIN_UPDATE_ENQUIRY_STATUS: 'adminUpdateEnquiryStatus',

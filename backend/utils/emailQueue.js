@@ -5,6 +5,12 @@ import {
    registrationSuccessTemplate,
    adminOTPTemplate,
    adminForgotPasswordOTPTemplate,
+   passwordResetSuccessTemplate,
+   adminPasswordChangedTemplate,
+   adminChangePasswordOTPTemplate,
+   bookingConfirmationTemplate,
+   packageRequestConfirmationTemplate,
+   tripRequestConfirmationTemplate,
 } from './emailTemplates.js';
 
 /**
@@ -79,5 +85,68 @@ export const sendAdminOTPEmail = (to, otp) => {
  */
 export const sendAdminForgotPasswordOTPEmail = (to, otp) => {
    const template = adminForgotPasswordOTPTemplate(otp);
+   queueEmail(to, template);
+};
+
+/**
+ * Send password reset success email (user)
+ * @param {string} to - Recipient email
+ * @param {string} name - User's name
+ */
+export const sendPasswordResetSuccessEmail = (to, name) => {
+   const template = passwordResetSuccessTemplate(name);
+   queueEmail(to, template);
+};
+
+/**
+ * Send admin password changed confirmation email
+ * @param {string} to - Admin email
+ */
+export const sendAdminPasswordChangedEmail = (to) => {
+   const template = adminPasswordChangedTemplate();
+   queueEmail(to, template);
+};
+
+/**
+ * Send admin change password OTP email
+ * @param {string} to - Admin email
+ * @param {string} otp - 6-digit OTP
+ */
+export const sendAdminChangePasswordOTPEmail = (to, otp) => {
+   const template = adminChangePasswordOTPTemplate(otp);
+   queueEmail(to, template);
+};
+
+/**
+ * Send booking confirmation email (Flight/Car/Bus/Train/Hotel)
+ * @param {string} to - Recipient email
+ * @param {string} name - Customer name
+ * @param {string} bookingType - 'Flight'|'Car'|'Bus'|'Train'|'Hotel'
+ * @param {{ label: string, value: string }[]} details - Booking details
+ */
+export const sendBookingConfirmationEmail = (to, name, bookingType, details) => {
+   const template = bookingConfirmationTemplate(name, bookingType, details);
+   queueEmail(to, template);
+};
+
+/**
+ * Send package request confirmation email
+ * @param {string} to - Recipient email
+ * @param {string} name - Customer name
+ * @param {{ label: string, value: string }[]} details - Request details
+ */
+export const sendPackageRequestConfirmationEmail = (to, name, details) => {
+   const template = packageRequestConfirmationTemplate(name, details);
+   queueEmail(to, template);
+};
+
+/**
+ * Send trip request confirmation email
+ * @param {string} to - Recipient email
+ * @param {string} name - Customer name
+ * @param {{ label: string, value: string }[]} details - Trip details
+ */
+export const sendTripRequestConfirmationEmail = (to, name, details) => {
+   const template = tripRequestConfirmationTemplate(name, details);
    queueEmail(to, template);
 };

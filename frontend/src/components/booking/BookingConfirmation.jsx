@@ -118,9 +118,11 @@ const BookingConfirmation = ({
    // Calculate total passengers if applicable
    const totalPassengers = bookingData.passengers
       ? (bookingData.passengers.adults || 0) + (bookingData.passengers.children || 0) + (bookingData.passengers.seniors || 0)
-      : bookingData.guests
-         ? (bookingData.guests.adults || 0) + (bookingData.guests.children || 0)
-         : null
+      : bookingData.roomDetails
+         ? bookingData.roomDetails.reduce((sum, r) => sum + (r.adults || 0) + (r.children || 0), 0)
+         : bookingData.guests
+            ? (bookingData.guests.adults || 0) + (bookingData.guests.children || 0)
+            : null
 
    return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -232,6 +234,16 @@ const BookingConfirmation = ({
                      {/* Hotel specific fields */}
                      {bookingType === 'hotel' && (
                         <>
+                           {bookingData.fromCity && (
+                              <div className="flex items-start gap-3">
+                                 <MapPin className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
+                                 <div>
+                                    <p className="text-sm text-muted-foreground">From City</p>
+                                    <p className="font-medium">{bookingData.fromCity}</p>
+                                 </div>
+                              </div>
+                           )}
+
                            <div className="flex items-start gap-3">
                               <MapPin className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
                               <div>
@@ -260,7 +272,22 @@ const BookingConfirmation = ({
                               </div>
                            </div>
 
-                           {bookingData.rooms && (
+                           {bookingData.roomDetails && bookingData.roomDetails.length > 0 && (
+                              <div className="flex items-start gap-3 md:col-span-2">
+                                 <Hotel className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
+                                 <div>
+                                    <p className="text-sm text-muted-foreground">Rooms & Guests</p>
+                                    <p className="font-medium">{bookingData.roomDetails.length} Room(s)</p>
+                                    <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
+                                       {bookingData.roomDetails.map((room, idx) => (
+                                          <p key={idx}>Room {idx + 1}: {room.adults} Adult(s){room.children > 0 && `, ${room.children} Child(ren)`}</p>
+                                       ))}
+                                    </div>
+                                 </div>
+                              </div>
+                           )}
+
+                           {!bookingData.roomDetails && bookingData.rooms && (
                               <div className="flex items-start gap-3">
                                  <Hotel className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
                                  <div>
@@ -272,26 +299,33 @@ const BookingConfirmation = ({
                         </>
                      )}
 
-                     {/* Passengers/Guests */}
-                     {totalPassengers && (
+                     {/* Passengers/Guests (non-hotel or legacy hotel) */}
+                     {totalPassengers && bookingType !== 'hotel' && (
                         <div className="flex items-start gap-3">
                            <Users className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
                            <div>
-                              <p className="text-sm text-muted-foreground">
-                                 {bookingType === 'hotel' ? 'Guests' : 'Passengers'}
-                              </p>
-                              <p className="font-medium">{totalPassengers} {bookingType === 'hotel' ? 'Guest(s)' : 'Passenger(s)'}</p>
+                              <p className="text-sm text-muted-foreground">Passengers</p>
+                              <p className="font-medium">{totalPassengers} Passenger(s)</p>
                               {bookingData.passengers && (
                                  <p className="text-xs text-muted-foreground">
                                     {bookingData.passengers.adults} Adult(s), {bookingData.passengers.children} Child(ren)
                                     {bookingData.passengers.seniors > 0 && `, ${bookingData.passengers.seniors} Senior(s)`}
                                  </p>
                               )}
-                              {bookingData.guests && (
-                                 <p className="text-xs text-muted-foreground">
-                                    {bookingData.guests.adults} Adult(s), {bookingData.guests.children} Child(ren)
-                                 </p>
-                              )}
+                           </div>
+                        </div>
+                     )}
+
+                     {/* Legacy hotel guests (no roomDetails) */}
+                     {totalPassengers && bookingType === 'hotel' && !bookingData.roomDetails && bookingData.guests && (
+                        <div className="flex items-start gap-3">
+                           <Users className={`w-5 h-5 text-${colorTheme}-600 mt-0.5`} />
+                           <div>
+                              <p className="text-sm text-muted-foreground">Guests</p>
+                              <p className="font-medium">{totalPassengers} Guest(s)</p>
+                              <p className="text-xs text-muted-foreground">
+                                 {bookingData.guests.adults} Adult(s), {bookingData.guests.children} Child(ren)
+                              </p>
                            </div>
                         </div>
                      )}

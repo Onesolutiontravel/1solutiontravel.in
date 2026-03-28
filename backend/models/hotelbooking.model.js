@@ -1,42 +1,59 @@
 import mongoose from 'mongoose';
 
+const roomDetailSchema = new mongoose.Schema(
+   {
+      adults: {
+         type: Number,
+         required: [true, 'Number of adults is required'],
+         min: [1, 'At least 1 adult per room'],
+         max: [3, 'Maximum 3 adults per room'],
+         default: 1,
+      },
+      children: {
+         type: Number,
+         min: [0, 'Children cannot be negative'],
+         max: [3, 'Maximum 3 children per room'],
+         default: 0,
+      },
+   },
+   { _id: false }
+);
+
 const hotelBookingSchema = new mongoose.Schema(
    {
       userId: {
          type: mongoose.Schema.Types.ObjectId,
          ref: 'User',
-         default: null, // Optional - for guest bookings
+         default: null,
       },
       packageRequestId: {
          type: mongoose.Schema.Types.ObjectId,
          ref: 'PackageRequest',
-         default: null, // Optional - only if this booking is part of a package request
+         default: null,
       },
-      // Guest user fields (only used when userId is null)
       guestName: {
          type: String,
          trim: true,
          maxlength: [100, 'Guest name cannot exceed 100 characters'],
-         required: function () {
-            return !this.userId; // Required only if no userId
-         },
       },
       guestEmail: {
          type: String,
          trim: true,
          lowercase: true,
          match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
-         required: function () {
-            return !this.userId; // Required only if no userId
-         },
       },
       guestPhone: {
          type: String,
          trim: true,
          match: [/^[0-9+\-\s()]+$/, 'Please provide a valid phone number'],
          required: function () {
-            return !this.userId; // Required only if no userId
+            return !this.userId;
          },
+      },
+      fromCity: {
+         type: String,
+         trim: true,
+         maxlength: [200, 'From city cannot exceed 200 characters'],
       },
       destination: {
          type: String,
@@ -53,77 +70,40 @@ const hotelBookingSchema = new mongoose.Schema(
          type: Date,
          required: [true, 'Check-out date is required'],
       },
+      roomDetails: {
+         type: [roomDetailSchema],
+         default: [{ adults: 1, children: 0 }],
+         validate: {
+            validator: function (arr) {
+               return arr && arr.length >= 1;
+            },
+            message: 'At least 1 room is required',
+         },
+      },
+      // Legacy fields kept for backward compatibility with old bookings
       rooms: {
          type: Number,
-         required: [true, 'Number of rooms is required'],
          min: [1, 'At least 1 room is required'],
-         default: 1,
       },
       guests: {
-         adults: {
-            type: Number,
-            required: [true, 'Number of adults is required'],
-            min: [1, 'At least 1 adult is required'],
-            default: 1,
-         },
-         children: {
-            type: Number,
-            min: [0, 'Children cannot be negative'],
-            default: 0,
-         },
-         seniors: {
-            type: Number,
-            min: [0, 'Seniors cannot be negative'],
-            default: 0,
-         },
+         adults: { type: Number, min: 0 },
+         children: { type: Number, min: 0 },
+         seniors: { type: Number, min: 0 },
       },
       hotelCategory: {
-         threeStar: {
-            type: Boolean,
-            default: false,
-         },
-         fourStar: {
-            type: Boolean,
-            default: false,
-         },
-         fiveStar: {
-            type: Boolean,
-            default: false,
-         },
-         luxury: {
-            type: Boolean,
-            default: false,
-         },
-         budget: {
-            type: Boolean,
-            default: false,
-         },
+         threeStar: { type: Boolean, default: false },
+         fourStar: { type: Boolean, default: false },
+         fiveStar: { type: Boolean, default: false },
+         luxury: { type: Boolean, default: false },
+         budget: { type: Boolean, default: false },
       },
       amenities: {
-         freeWiFi: {
-            type: Boolean,
-            default: false,
-         },
-         swimmingPool: {
-            type: Boolean,
-            default: false,
-         },
-         gym: {
-            type: Boolean,
-            default: false,
-         },
-         restaurant: {
-            type: Boolean,
-            default: false,
-         },
-         spa: {
-            type: Boolean,
-            default: false,
-         },
-         parking: {
-            type: Boolean,
-            default: false,
-         },
+         freeWiFi: { type: Boolean, default: false },
+         swimmingPool: { type: Boolean, default: false },
+         gym: { type: Boolean, default: false },
+         restaurant: { type: Boolean, default: false },
+         spa: { type: Boolean, default: false },
+         parking: { type: Boolean, default: false },
       },
       status: {
          type: String,
@@ -140,7 +120,7 @@ const hotelBookingSchema = new mongoose.Schema(
       },
    },
    {
-      timestamps: true, // Automatically adds createdAt and updatedAt
+      timestamps: true,
    }
 );
 
@@ -157,9 +137,22 @@ hotelBookingSchema.pre('save', async function () {
    }
 });
 
-// Virtual for total guests
+// Virtual: total number of rooms (from roomDetails)
+hotelBookingSchema.virtual('totalRooms').get(function () {
+   if (this.roomDetails && this.roomDetails.length > 0) {
+      return this.roomDetails.length;
+   }
+   return this.rooms || 1;
+});
+
+// Virtual: total guests (sum across all rooms, or legacy fields)
 hotelBookingSchema.virtual('totalGuests').get(function () {
-   return this.guests.adults + this.guests.children + this.guests.seniors;
+   if (this.roomDetails && this.roomDetails.length > 0) {
+      return this.roomDetails.reduce((sum, room) => sum + (room.adults || 0) + (room.children || 0), 0);
+   }
+   // Fallback to legacy fields
+   const g = this.guests || {};
+   return (g.adults || 0) + (g.children || 0) + (g.seniors || 0);
 });
 
 // Virtual for number of nights

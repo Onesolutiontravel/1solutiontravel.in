@@ -207,8 +207,8 @@ const Footer = () => {
                            <Mail size={20} className="flex-shrink-0 text-gray-700 dark:text-white" />
                            <div>
                               <p className="text-gray-700 dark:text-gray-200 text-sm">Booking@1solutiontravel.com</p>
-                              <p className="text-gray-700 dark:text-gray-200 text-sm">support@1solutiontravel.com</p>
-                              <p className="text-gray-700 dark:text-gray-200 text-sm">hr@1solutiontravel.com</p>
+                              <p className="text-gray-700 dark:text-gray-200 text-sm">Support@1solutiontravel.com</p>
+                              <p className="text-gray-700 dark:text-gray-200 text-sm">Hr@1solutiontravel.com</p>
                            </div>
                         </div>
                      </div>
@@ -237,6 +237,9 @@ const Footer = () => {
                      </Link>
                      <Link to="/refund-policy" className="text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors">
                         Refund Policy
+                     </Link>
+                     <Link to="/sitemap" className="text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors">
+                        Sitemap
                      </Link>
                   </div>
                </div>

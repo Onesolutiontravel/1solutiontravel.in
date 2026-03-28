@@ -5,13 +5,13 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { useCreateHotelBooking } from '@/hooks'
 import useBookingFormStorage from '@/hooks/useBookingFormStorage'
-import PassengerSelector from './PassengerSelector'
+import DestinationSelector from './DestinationSelector'
+import RoomGuestSelector from './RoomGuestSelector'
 import BookingConfirmation from './BookingConfirmation'
 import { useAuth } from '@/context/AuthContext'
 
@@ -20,11 +20,11 @@ const HotelBookingForm = ({ themeColor = 'rose' }) => {
    const { user, isAuthenticated } = useAuth()
    const [showConfirmation, setShowConfirmation] = useState(false)
    const [formData, setFormData, clearFormData] = useBookingFormStorage('hotel', {
+      fromCity: '',
       destination: '',
       checkInDate: null,
       checkOutDate: null,
-      rooms: 1,
-      guests: { adults: 1, children: 0, seniors: 0 },
+      roomDetails: [{ adults: 2, children: 0 }],
       hotelCategory: {
          threeStar: false,
          fourStar: false,
@@ -68,11 +68,11 @@ const HotelBookingForm = ({ themeColor = 'rose' }) => {
          .filter(key => formData.amenities[key])
 
       const bookingPayload = {
+         fromCity: formData.fromCity || undefined,
          destination: formData.destination,
          checkInDate: formData.checkInDate ? format(formData.checkInDate, 'yyyy-MM-dd') : null,
          checkOutDate: formData.checkOutDate ? format(formData.checkOutDate, 'yyyy-MM-dd') : null,
-         rooms: formData.rooms,
-         guests: formData.guests,
+         roomDetails: formData.roomDetails,
          hotelCategory: selectedCategories.length > 0 ? selectedCategories.join(', ') : undefined,
          amenities: selectedAmenities.length > 0 ? selectedAmenities : undefined
       }
@@ -118,22 +118,21 @@ const HotelBookingForm = ({ themeColor = 'rose' }) => {
    return (
       <>
          <form onSubmit={handleSubmit} className='space-y-6'>
-            {/* Destination */}
-            <div>
-               <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                  <MapPin className='w-4 h-4' />
-                  Destination
-               </label>
-               <input
-                  type='text'
+            {/* From City & Destination */}
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+               <DestinationSelector
+                  label='From City'
+                  placeholder='Enter your city'
+                  value={formData.fromCity}
+                  onChange={(value) => setFormData({ ...formData, fromCity: value })}
+                  accentColor='rose'
+               />
+               <DestinationSelector
+                  label='Destination'
                   placeholder='City, hotel name, or landmark'
                   value={formData.destination}
-                  onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                  className={cn(
-                     'w-full px-4 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:border-transparent',
-                     colors.ring
-                  )}
-                  required
+                  onChange={(value) => setFormData({ ...formData, destination: value })}
+                  accentColor='rose'
                />
             </div>
 
@@ -203,30 +202,12 @@ const HotelBookingForm = ({ themeColor = 'rose' }) => {
             </div>
 
             {/* Rooms and Guests */}
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-               <div>
-                  <label className='block text-sm font-medium mb-2'>Rooms</label>
-                  <Select value={formData.rooms.toString()} onValueChange={(value) => setFormData({ ...formData, rooms: parseInt(value) })}>
-                     <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select rooms" />
-                     </SelectTrigger>
-                     <SelectContent>
-                        <SelectItem value="1">1 Room</SelectItem>
-                        <SelectItem value="2">2 Rooms</SelectItem>
-                        <SelectItem value="3">3 Rooms</SelectItem>
-                        <SelectItem value="4">4+ Rooms</SelectItem>
-                     </SelectContent>
-                  </Select>
-               </div>
-               <div>
-                  <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                     Guests
-                  </label>
-                  <PassengerSelector
-                     value={formData.guests}
-                     onChange={(value) => setFormData({ ...formData, guests: value })}
-                  />
-               </div>
+            <div>
+               <label className='block text-sm font-medium mb-2'>Rooms & Guests</label>
+               <RoomGuestSelector
+                  value={formData.roomDetails}
+                  onChange={(value) => setFormData({ ...formData, roomDetails: value })}
+               />
             </div>
 
             {/* Hotel Category */}

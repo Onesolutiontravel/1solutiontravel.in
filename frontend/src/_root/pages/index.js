@@ -14,3 +14,4 @@ export { default as PrivacyPolicy } from './PrivacyPolicy';
 export { default as TermsConditions } from './TermsConditions';
 export { default as NoRefundPolicy } from './NoRefundPolicy';
 export { default as PaymentPage } from './PaymentPage';
+export { default as Sitemap } from './Sitemap';

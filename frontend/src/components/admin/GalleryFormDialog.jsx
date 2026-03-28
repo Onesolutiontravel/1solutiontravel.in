@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAdminCreateGalleryItem, useAdminUpdateGalleryItem } from '@/hooks';
 import { toast } from 'sonner';
+import { adminBulkDeleteCloudinaryImages } from '@/services/admin';
 import CloudinaryImageUpload from '@/components/admin/CloudinaryImageUpload';
 
 const GALLERY_CATEGORIES = [
@@ -159,39 +160,73 @@ const GalleryFormDialog = ({ open, onClose, galleryData, onSuccess }) => {
 
    // Check if new images were uploaded (not just existing ones)
    const hasNewImages = () => {
-      // If no uploaded images, return false
       if (uploadedImages.length === 0) return false;
-
-      // If in edit mode and images haven't changed, return false
       if (isEditMode && JSON.stringify(uploadedImages) === JSON.stringify(initialImages)) {
          return false;
       }
-
-      // If in create mode and there are images, they're new
       if (!isEditMode && uploadedImages.length > 0) return true;
-
-      // In edit mode with different images
       return uploadedImages.length !== initialImages.length ||
          uploadedImages.some(img => !initialImages.includes(img));
    };
 
+   // Get newly uploaded images that aren't in the original set
+   const getNewImages = () => {
+      return uploadedImages.filter(img => !initialImages.includes(img));
+   };
+
+   // Check if form has been modified
+   const isFormDirty = () => {
+      if (!isEditMode) {
+         return !!(formData.title.trim() || formData.description.trim() || formData.location.trim());
+      }
+      return (
+         formData.title !== (galleryData?.title || '') ||
+         formData.description !== (galleryData?.description || '') ||
+         formData.location !== (galleryData?.location || '') ||
+         formData.category !== (galleryData?.category || 'Adventure')
+      );
+   };
+
+   // Warn user before page refresh/tab close if there are unsaved changes
+   useEffect(() => {
+      if (!open) return;
+      const handleBeforeUnload = (e) => {
+         const newImages = uploadedImages.filter(img => !initialImages.includes(img));
+         const hasFormContent = !isEditMode
+            ? !!(formData.title.trim() || formData.description.trim() || formData.location.trim())
+            : (formData.title !== (galleryData?.title || '') || formData.description !== (galleryData?.description || ''));
+         if (newImages.length > 0 || hasFormContent) {
+            e.preventDefault();
+            e.returnValue = '';
+         }
+      };
+      window.addEventListener('beforeunload', handleBeforeUnload);
+      return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+   }, [open, uploadedImages, initialImages, formData, isEditMode, galleryData]);
+
    // Handle dialog close with smart validation
    const handleDialogClose = (open) => {
-      // If trying to close (open = false)
       if (!open) {
-         // Only show confirmation if NEW images were uploaded and not saved
-         if (hasNewImages()) {
+         if (hasNewImages() || isFormDirty()) {
             setShowCloseConfirm(true);
-            return; // Don't close the main dialog yet
+            return;
          }
-         // Allow free closing if no new images
          onClose();
       }
    };
 
-   // Confirm close without saving images
-   const confirmClose = () => {
+   // Cleanup uploaded images from Cloudinary and close dialog
+   const confirmClose = async () => {
       setShowCloseConfirm(false);
+      const newImages = getNewImages();
+      if (newImages.length > 0) {
+         try {
+            await adminBulkDeleteCloudinaryImages(newImages);
+            toast.success('Unsaved images cleaned up successfully');
+         } catch (error) {
+            console.error('Failed to cleanup images from Cloudinary:', error);
+         }
+      }
       setUploadedImages([]);
       setInitialImages([]);
       setErrors({});
@@ -301,7 +336,7 @@ const GalleryFormDialog = ({ open, onClose, galleryData, onSuccess }) => {
 
                <div className="space-y-4">
                   <p className="text-sm text-gray-600 dark:text-gray-300">
-                     You have uploaded new images that haven't been saved yet. If you close now, these images will be lost.
+                     You have unsaved changes. If you close now, any newly uploaded images will be permanently deleted from storage.
                   </p>
 
                   <div className="flex gap-3 justify-end pt-2">
@@ -312,16 +347,12 @@ const GalleryFormDialog = ({ open, onClose, galleryData, onSuccess }) => {
                         Continue Editing
                      </Button>
                      <Button
-                        variant="secondary"
+                        variant="destructive"
                         onClick={confirmClose}
                      >
-                        Close Anyway
+                        Discard Changes
                      </Button>
                   </div>
-
-                  <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                     Press ESC or click outside to dismiss
-                  </p>
                </div>
             </DialogContent>
          </Dialog>

@@ -14,16 +14,21 @@ import {
    getUserBookings
 } from '../controllers/user.controller.js';
 import { isAuthenticated, isAuthenticatedUser } from '../middleware/auth.middleware.js';
+import {
+   otpLimiter,
+   resendOtpLimiter,
+   forgotPasswordLimiter,
+} from '../middleware/rateLimiters.js';
 
 const router = express.Router();
 
 // Public routes
-router.post('/register', register);
+router.post('/register', otpLimiter, register);
 router.post('/verify-otp', verifyOTP);
 router.post('/login', login);
-router.post('/forgot-password', forgotPassword);
+router.post('/forgot-password', forgotPasswordLimiter, forgotPassword);
 router.post('/reset-password', resetPassword);
-router.post('/resend-otp', resendOTP);
+router.post('/resend-otp', resendOtpLimiter, resendOTP);
 
 // Protected routes (require authentication)
 router.get('/me', isAuthenticated, isAuthenticatedUser);

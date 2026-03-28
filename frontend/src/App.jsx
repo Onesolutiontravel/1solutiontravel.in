@@ -2,7 +2,7 @@ import React from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import RootLayout from './_root/RootLayout';
-import { Home, AboutUs, ContactUs, Packagedetails, Packages, Services, FlightBooking, CarBooking, BusBooking, TrainBooking, HotelBooking, Gallery, PrivacyPolicy, TermsConditions, NoRefundPolicy, PaymentPage } from './_root/pages';
+import { Home, AboutUs, ContactUs, Packagedetails, Packages, Services, FlightBooking, CarBooking, BusBooking, TrainBooking, HotelBooking, Gallery, PrivacyPolicy, TermsConditions, NoRefundPolicy, PaymentPage, Sitemap } from './_root/pages';
 
 import AuthLayout from './_auth/AuthLayout';
 import { LoginRoute, RegisterRoute } from './_auth/pages';
@@ -13,7 +13,7 @@ import OTPVerificationPage from './_auth/pages/OTPVerificationPage';
 import AdminLayout from './_admin/AdminLayout';
 import AdminAuthLayout from './_admin/AdminAuthLayout';
 import AdminProtectedRoute from './_admin/AdminProtectedRoute';
-import { Dashbord, AdminLogin, AdminPackages, AdminFlightBookings, AdminCarBookings, AdminBusBookings, AdminTrainBookings, AdminHotelBookings, AdminGallery, AdminAffiliationReq, AdminPhonesRequest, AdminEnquiries, AdminTripRequests, AdminPackageRequests, AdminPaymentManagement } from './_admin/page';
+import { Dashbord, AdminLogin, AdminPackages, AdminFlightBookings, AdminCarBookings, AdminBusBookings, AdminTrainBookings, AdminHotelBookings, AdminGallery, AdminAffiliationReq, AdminPhonesRequest, AdminEnquiries, AdminTripRequests, AdminPackageRequests, AdminPaymentManagement, AdminChangePassword, AdminUsers, AdminSitemap } from './_admin/page';
 import AdminOTPVerification from './_admin/page/AdminOTPVerification';
 import AdminForgotPassword from './_admin/page/AdminForgotPassword';
 import AdminResetPassword from './_admin/page/AdminResetPassword';
@@ -81,6 +81,7 @@ const AppContent = () => {
           <Route path="/terms-conditions" element={<TermsConditions />} />
           <Route path="/refund-policy" element={<NoRefundPolicy />} />
           <Route path="/payment" element={<PaymentPage />} />
+          <Route path="/sitemap" element={<Sitemap />} />
         </Route>
 
         {/* Auth Routes - Login & Register with AuthLayout */}
@@ -135,6 +136,9 @@ const AppContent = () => {
           <Route path="enquiries" element={<AdminEnquiries />} />
           <Route path="trip-requests" element={<AdminTripRequests />} />
           <Route path="payment" element={<AdminPaymentManagement />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="change-password" element={<AdminChangePassword />} />
+          <Route path="sitemap" element={<AdminSitemap />} />
         </Route>
       </Routes>
     </>

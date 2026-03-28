@@ -225,7 +225,7 @@ export const SOCIAL_LINKS = [
 export const QUICK_CONTACTS = [
    { title: "Book a Package", action: "Call Now", link: "tel:+916296869329" },
    { title: "Emergency Support", action: "24/7 Helpline", link: "tel:+919647364358" },
-   { title: "Group Bookings", action: "Get Quote", link: "mailto:support@1solutiontravel.com" }
+   { title: "Group Bookings", action: "Get Quote", link: "mailto:Support@1solutiontravel.com" }
 ];
 
 // Parallax destinations for hero section - North Bengal Hill Stations
@@ -261,50 +261,40 @@ export const PARALLAX_DESTINATIONS = [
       thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636916/NEPAL_01_h7jzyi.jpg"
    },
    {
-      title: "Sikkim",
+      title: "Dubai",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770637003/SIKIM__2_b339es.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=300&q=80&auto=format"
    },
    {
-      title: "Bhutan - Thimphu",
+      title: "Philippines",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636621/BHUTAN_02_yml7zq.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=300&q=80&auto=format"
    },
    {
-      title: "Darjeeling",
+      title: "Thailand",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636732/DARJILING_02_ba9wi2.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1528181304800-259b08848526?w=300&q=80&auto=format"
    },
    {
-      title: "Nepal",
+      title: "Kashmir",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636928/NEPAL_02_axnm4e.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1715457573748-8e8a70b2c1be?w=300&q=80&auto=format"
    },
    {
-      title: "Meghalaya Cherapunji Nohkalikai Falls",
+      title: "Ladakh",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636859/MEGHALAYA_02_jl04rg.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1593118845043-359e5f628214?w=300&q=80&auto=format"
    },
    {
-      title: "Darjeeling Station",
+      title: "Uttarakhand",
       link: "/packages",
-      thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636730/DARJILING_03_i8igzi.jpg"
+      thumbnail: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=300&q=80&auto=format"
    },
    {
       title: "Sela Lake",
       link: "/packages",
       thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636552/ARUNACHAL_PRADESH_02_r1yzhw.jpg"
    },
-   // {
-   //    title: "Takdah Orchid Centre",
-   //    link: "/packages",
-   //    thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770637000/SIKIM__3_c4i50j.jpg"
-   // },
-   // {
-   //    title: "Dooars Wildlife",
-   //    link: "/packages",
-   //    thumbnail: "https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_300/v1770636852/MEGHALAYA_03_vlbvif.jpg"
-   // }
 ];
 
 // Testimonials Data
@@ -385,11 +375,6 @@ export const POPULAR_DESTINATIONS = [
       description: 'Crystal clear alpine lakes - Discover the pristine beauty of Tsomgo, Gurudongmar, and enchanting glacial lakes nestled in the Himalayas.'
    },
    {
-      title: 'Sikkim Yaks',
-      image: 'https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_800/v1770637058/SIKIM__5_cys6my.jpg',
-      description: 'High-altitude adventure - Witness majestic yaks grazing in flower-filled valleys with snow-capped peaks as your backdrop in pristine Sikkim.'
-   },
-   {
       title: 'Bhutan Cultural Dance',
       image: 'https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_800/v1770636651/BHUTAN_03_nahob6.jpg',
       description: 'Land of Happiness - Experience ancient Buddhist traditions, colorful masked dances, fortress monasteries, and the last Himalayan kingdom\'s rich heritage.'
@@ -398,6 +383,36 @@ export const POPULAR_DESTINATIONS = [
       title: 'Krang Suri Waterfall',
       image: 'https://res.cloudinary.com/ddb2hk8fh/image/upload/q_auto:eco,f_auto,w_800/v1770636847/MEGHALAYA_05_znltxh.jpg',
       description: 'Nature\'s crystal pool - Marvel at the turquoise blue waters cascading through lush green hills, one of Meghalaya\'s most stunning natural wonders.'
+   },
+   {
+      title: 'Dubai',
+      image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80&auto=format',
+      description: 'City of Gold - Explore futuristic skyscrapers, luxurious shopping malls, desert safaris, and the iconic Burj Khalifa in this dazzling Middle Eastern gem.'
+   },
+   {
+      title: 'Philippines',
+      image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=800&q=80&auto=format',
+      description: 'Tropical Paradise - Dive into crystal-clear waters, relax on pristine white-sand beaches, and explore over 7,000 islands of natural beauty.'
+   },
+   {
+      title: 'Thailand',
+      image: 'https://images.unsplash.com/photo-1528181304800-259b08848526?w=800&q=80&auto=format',
+      description: 'Land of Smiles - From ornate temples and floating markets to vibrant nightlife and world-famous street food, Thailand has it all.'
+   },
+   {
+      title: 'Kashmir',
+      image: 'https://images.unsplash.com/photo-1715457573748-8e8a70b2c1be?w=300&q=80&auto=format',
+      description: 'Paradise on Earth - Drift along serene Dal Lake houseboats, wander through saffron fields, and witness the snow-capped majesty of the Pir Panjal range.'
+   },
+   {
+      title: 'Ladakh',
+      image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80&auto=format',
+      description: 'Land of High Passes - Experience the raw beauty of barren mountains, ancient monasteries, turquoise Pangong Lake, and the thrill of high-altitude adventure.'
+   },
+   {
+      title: 'Uttarakhand',
+      image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&q=80&auto=format',
+      description: 'Devbhoomi - The Land of Gods awaits with sacred rivers, lush valley treks to Kedarnath, Rishikesh\'s spiritual energy, and Jim Corbett\'s wild tigers.'
    },
 ];
 

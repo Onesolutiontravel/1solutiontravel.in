@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Calendar as CalendarIcon, MapPin, ArrowRight } from 'lucide-react'
+import { Calendar as CalendarIcon, ArrowRight } from 'lucide-react'
 import { format } from 'date-fns'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ import useBookingFormStorage from '@/hooks/useBookingFormStorage'
 import PassengerSelector from './PassengerSelector'
 import BookingConfirmation from './BookingConfirmation'
 import { useAuth } from '@/context/AuthContext'
+import DestinationSelector from './DestinationSelector'
 
 const CarBookingForm = ({ themeColor = 'orange' }) => {
    const navigate = useNavigate()
@@ -94,38 +95,24 @@ const CarBookingForm = ({ themeColor = 'orange' }) => {
             {/* Pickup and Drop-off Locations */}
             <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                <div>
-                  <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                     <MapPin className='w-4 h-4' />
-                     Pickup Location
-                  </label>
-                  <input
-                     type='text'
-                     placeholder='Enter pickup location'
-                     value={formData.pickupLocation}
-                     onChange={(e) => setFormData({ ...formData, pickupLocation: e.target.value })}
-                     className={cn(
-                        'w-full px-4 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:border-transparent',
-                        colors.ring
-                     )}
-                     required
-                  />
+                  <div className='px-4 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'>
+                     <DestinationSelector
+                        value={formData.pickupLocation}
+                        onChange={(val) => setFormData({ ...formData, pickupLocation: val })}
+                        label='Pickup Location'
+                        placeholder='Enter pickup location'
+                     />
+                  </div>
                </div>
                <div>
-                  <label className='flex items-center gap-2 text-sm font-medium mb-2'>
-                     <MapPin className='w-4 h-4' />
-                     Drop-off Location
-                  </label>
-                  <input
-                     type='text'
-                     placeholder='Enter drop-off location'
-                     value={formData.dropoffLocation}
-                     onChange={(e) => setFormData({ ...formData, dropoffLocation: e.target.value })}
-                     className={cn(
-                        'w-full px-4 py-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:border-transparent',
-                        colors.ring
-                     )}
-                     required
-                  />
+                  <div className='px-4 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800'>
+                     <DestinationSelector
+                        value={formData.dropoffLocation}
+                        onChange={(val) => setFormData({ ...formData, dropoffLocation: val })}
+                        label='Drop-off Location'
+                        placeholder='Enter drop-off location'
+                     />
+                  </div>
                </div>
             </div>
 

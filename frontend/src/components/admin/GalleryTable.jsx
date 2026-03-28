@@ -10,11 +10,12 @@ import {
    TableHeader,
    TableRow,
 } from '@/components/ui/table';
-import { Edit, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Edit, Eye, Trash2, Image as ImageIcon } from 'lucide-react';
 
 const GalleryTable = ({
    items,
    onEdit,
+   onView,
    onDelete,
    selectedIds,
    onSelectChange,
@@ -90,6 +91,15 @@ const GalleryTable = ({
                         </TableCell>
                         <TableCell className="text-right">
                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                 variant="ghost"
+                                 size="sm"
+                                 onClick={() => onView?.(item)}
+                                 className="h-8 w-8 p-0"
+                                 title="View"
+                              >
+                                 <Eye className="h-4 w-4" />
+                              </Button>
                               <Button
                                  variant="ghost"
                                  size="sm"
@@ -169,6 +179,15 @@ const GalleryTable = ({
 
                   {/* Actions */}
                   <div className="flex items-center gap-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onView?.(item)}
+                        className="flex-1"
+                     >
+                        <Eye className="h-4 w-4 mr-1.5" />
+                        View
+                     </Button>
                      <Button
                         variant="outline"
                         size="sm"

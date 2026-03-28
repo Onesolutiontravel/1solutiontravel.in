@@ -16,6 +16,7 @@ const AdminHotelBookings = () => {
    // Filter states
    const [searchTerm, setSearchTerm] = useState('');
    const [destination, setDestination] = useState('');
+   const [fromCity, setFromCity] = useState('');
    const [hotelCategory, setHotelCategory] = useState('');
    const [startDate, setStartDate] = useState(null);
    const [endDate, setEndDate] = useState(null);
@@ -36,6 +37,7 @@ const AdminHotelBookings = () => {
    const queryParams = {
       ...(searchTerm && { search: searchTerm }),
       ...(destination && { destination }),
+      ...(fromCity && { fromCity }),
       ...(hotelCategory && { hotelCategory }),
       ...(startDate && { startDate: format(startDate, 'yyyy-MM-dd') }),
       ...(endDate && { endDate: format(endDate, 'yyyy-MM-dd') }),
@@ -112,6 +114,7 @@ const AdminHotelBookings = () => {
    const handleResetFilters = () => {
       setSearchTerm('');
       setDestination('');
+      setFromCity('');
       setHotelCategory('');
       setStartDate(null);
       setEndDate(null);
@@ -177,7 +180,7 @@ const AdminHotelBookings = () => {
    };
 
    // Check if any filters are active
-   const hasActiveFilters = searchTerm || destination || hotelCategory || startDate || endDate || roomsMin || roomsMax || guestsMin || guestsMax;
+   const hasActiveFilters = searchTerm || destination || fromCity || hotelCategory || startDate || endDate || roomsMin || roomsMax || guestsMin || guestsMax;
 
    // Export columns configuration for the ExportButton
    const exportColumns = [
@@ -256,6 +259,8 @@ const AdminHotelBookings = () => {
             setSearchTerm={setSearchTerm}
             destination={destination}
             setDestination={setDestination}
+            fromCity={fromCity}
+            setFromCity={setFromCity}
             hotelCategory={hotelCategory}
             setHotelCategory={setHotelCategory}
             startDate={startDate}
@@ -393,7 +398,13 @@ const AdminHotelBookings = () => {
                         <p className="font-semibold text-gray-900 dark:text-white">Hotel Information</p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                           <div className="sm:col-span-2">
+                           {selectedBooking.fromCity && (
+                              <div>
+                                 <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">From City</h4>
+                                 <p className="text-sm text-gray-900 dark:text-white">{selectedBooking.fromCity}</p>
+                              </div>
+                           )}
+                           <div className={selectedBooking.fromCity ? '' : 'sm:col-span-2'}>
                               <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Destination</h4>
                               <p className="text-sm font-medium text-gray-900 dark:text-white">{selectedBooking.destination}</p>
                            </div>
@@ -407,7 +418,7 @@ const AdminHotelBookings = () => {
                            </div>
                            <div>
                               <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Rooms</h4>
-                              <p className="text-sm text-gray-900 dark:text-white">{selectedBooking.rooms || 1}</p>
+                              <p className="text-sm text-gray-900 dark:text-white">{selectedBooking.roomDetails?.length || selectedBooking.rooms || 1}</p>
                            </div>
                            <div>
                               <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Hotel Category</h4>
@@ -418,21 +429,32 @@ const AdminHotelBookings = () => {
 
                      {/* Guests */}
                      <div className="pt-4 border-t">
-                        <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Guests</h4>
-                        <div className="grid grid-cols-2 gap-4">
-                           <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                                 {selectedBooking.guests?.adults || 0}
-                              </p>
-                              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Adults</p>
+                        <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Rooms & Guests</h4>
+                        {selectedBooking.roomDetails && selectedBooking.roomDetails.length > 0 ? (
+                           <div className="space-y-2">
+                              {selectedBooking.roomDetails.map((room, idx) => (
+                                 <div key={idx} className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Room {idx + 1}</span>
+                                    <span className="text-sm text-gray-900 dark:text-white">{room.adults} Adult(s){room.children > 0 ? `, ${room.children} Child(ren)` : ''}</span>
+                                 </div>
+                              ))}
                            </div>
-                           <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                                 {selectedBooking.guests?.children || 0}
-                              </p>
-                              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Children</p>
+                        ) : (
+                           <div className="grid grid-cols-2 gap-4">
+                              <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                    {selectedBooking.guests?.adults || 0}
+                                 </p>
+                                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Adults</p>
+                              </div>
+                              <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                    {selectedBooking.guests?.children || 0}
+                                 </p>
+                                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Children</p>
+                              </div>
                            </div>
-                        </div>
+                        )}
                      </div>
 
                      {/* Amenities */}

@@ -244,15 +244,15 @@ const RegisterForm = ({ onClose }) => {
                />
                <label htmlFor='register-terms' className='text-xs text-muted-foreground leading-relaxed'>
                   I agree to the{' '}
-                  <Link to='/privacy-policy' className='text-primary hover:underline'>
+                  <Link to='/privacy-policy' target='_blank' rel='noopener noreferrer' className='text-primary hover:underline'>
                      Privacy Policy
                   </Link>
                   ,{' '}
-                  <Link to='/terms-conditions' className='text-primary hover:underline'>
+                  <Link to='/terms-conditions' target='_blank' rel='noopener noreferrer' className='text-primary hover:underline'>
                      User Agreement
                   </Link>{' '}
                   and{' '}
-                  <Link to='/terms-conditions' className='text-primary hover:underline'>
+                  <Link to='/terms-conditions' target='_blank' rel='noopener noreferrer' className='text-primary hover:underline'>
                      Terms & Conditions
                   </Link>
                </label>

@@ -6,6 +6,7 @@ import { usePackages } from '@/hooks';
 import EnquiryForm from '@/components/EnquiryForm';
 import PackageCard from '@/components/PackageCard';
 import PhoneSubmitDialog from '@/components/marketing/PhoneSubmitDialog';
+import PackageHotelRequest from '@/components/booking/PackageHotelRequest';
 import { SEOHead } from '@/components';
 import { PAGE_SEO } from '@/utils/seo';
 
@@ -92,7 +93,7 @@ const Packages = () => {
     <div className='min-h-screen bg-white dark:bg-black'>
       <SEOHead title={PAGE_SEO['/packages'].title} description={PAGE_SEO['/packages'].description} canonical='https://1solutiontravel.com/packages' />
       {/* Hero Section */}
-      <section className='relative h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden pt-16'>
+      <section className='relative min-h-[50vh] flex items-center justify-center z-20 pt-24 pb-8'>
         {/* Background Image */}
         <div
           className='absolute inset-0 z-0'
@@ -106,7 +107,7 @@ const Packages = () => {
         </div>
 
         {/* Content */}
-        <div className='relative z-10 container mx-auto px-4 text-center text-white pt-20'>
+        <div className='relative z-10 container mx-auto px-4 text-center text-white'>
           <h1 className='text-3xl md:text-4xl lg:text-5xl font-bold mb-4'>
             North- East India Tour Packages
           </h1>
@@ -131,6 +132,11 @@ const Packages = () => {
                 className='w-full pl-12 pr-4 py-3 text-sm md:text-base rounded-xl border-2 border-white/20 bg-white/10 backdrop-blur-md text-white placeholder:text-neutral-300 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white/40 shadow-2xl transition-all'
               />
             </div>
+          </div>
+
+          {/* Hotel Request Bar */}
+          <div className='mt-6 max-w-6xl mx-auto text-left'>
+            <PackageHotelRequest />
           </div>
         </div>
       </section>

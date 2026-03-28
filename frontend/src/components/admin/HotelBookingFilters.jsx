@@ -8,6 +8,8 @@ const HotelBookingFilters = ({
    setSearchTerm,
    destination,
    setDestination,
+   fromCity,
+   setFromCity,
    hotelCategory,
    setHotelCategory,
    startDate,
@@ -60,7 +62,7 @@ const HotelBookingFilters = ({
       onPageReset();
    };
 
-   const hasActiveFilters = searchTerm || destination || hotelCategory || startDate || endDate || roomsMin || roomsMax || guestsMin || guestsMax;
+   const hasActiveFilters = searchTerm || destination || fromCity || hotelCategory || startDate || endDate || roomsMin || roomsMax || guestsMin || guestsMax;
 
    return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-4">
@@ -115,6 +117,20 @@ const HotelBookingFilters = ({
                   placeholder="Hotel location"
                   value={destination}
                   onChange={handleInputChange(setDestination)}
+                  className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+               />
+            </div>
+
+            {/* From City */}
+            <div className="space-y-1.5">
+               <label className="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300">
+                  From City
+               </label>
+               <input
+                  type="text"
+                  placeholder="Origin city"
+                  value={fromCity}
+                  onChange={handleInputChange(setFromCity)}
                   className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
                />
             </div>
