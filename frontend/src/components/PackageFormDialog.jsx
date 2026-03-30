@@ -23,13 +23,15 @@ import CloudinaryImageUpload from '@/components/admin/CloudinaryImageUpload';
  * @param {object|null} packageData - Package data for editing (null for create mode)
  * @param {function} onSuccess - Callback after successful create/update
  */
-const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => {
+const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess, totalPackages = 0 }) => {
    const isEditMode = !!packageData;
+   const maxEditableSequence = Math.max(totalPackages, Number(packageData?.sequence || 0));
 
    // Form state
    const [formData, setFormData] = useState({
       title: '',
       category: '',
+      sequence: '',
       duration: '',
       startingPrice: '',
       description: '',
@@ -52,6 +54,7 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
             setFormData({
                title: packageData.title || '',
                category: packageData.category || '',
+               sequence: packageData.sequence || '',
                duration: packageData.duration || '',
                startingPrice: packageData.startingPrice || '',
                description: packageData.description || '',
@@ -82,6 +85,7 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
       setFormData({
          title: '',
          category: '',
+         sequence: '',
          duration: '',
          startingPrice: '',
          description: '',
@@ -110,6 +114,7 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
          formData.title !== (packageData?.title || '') ||
          formData.description !== (packageData?.description || '') ||
          formData.category !== (packageData?.category || '') ||
+         String(formData.sequence) !== String(packageData?.sequence || '') ||
          formData.duration !== (packageData?.duration || '') ||
          String(formData.startingPrice) !== String(packageData?.startingPrice || '')
       );
@@ -212,6 +217,16 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
          newErrors.description = 'Description is required';
       }
 
+      if (isEditMode && formData.sequence !== '' && formData.sequence !== null) {
+         const parsedSequence = Number(formData.sequence);
+
+         if (!Number.isInteger(parsedSequence) || parsedSequence < 1) {
+            newErrors.sequence = 'Sequence must be a positive integer greater than or equal to 1';
+         } else if (maxEditableSequence > 0 && parsedSequence > maxEditableSequence) {
+            newErrors.sequence = `Sequence cannot exceed ${maxEditableSequence}`;
+         }
+      }
+
       setErrors(newErrors);
       return Object.keys(newErrors).length === 0;
    };
@@ -238,6 +253,16 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
          if (formData.category?.trim()) {
             apiData.category = formData.category.trim();
          }
+
+         if (isEditMode && formData.sequence !== '' && formData.sequence !== null) {
+            const parsedSequence = Number(formData.sequence);
+            const currentSequence = Number(packageData?.sequence);
+
+            if (Number.isInteger(parsedSequence) && parsedSequence !== currentSequence) {
+               apiData.sequence = parsedSequence;
+            }
+         }
+
          if (formData.duration?.trim()) {
             apiData.duration = formData.duration.trim();
          }
@@ -262,11 +287,11 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
          if (isEditMode) {
             // Update existing package
             response = await adminUpdatePackage(packageData._id, apiData);
-            toast.success('Package updated successfully!');
+            toast.success(response?.message || 'Package updated successfully');
          } else {
             // Create new package
             response = await adminCreatePackage(apiData);
-            toast.success('Package created successfully!');
+            toast.success(response?.message || 'Package created successfully');
          }
 
          // Call success callback to refresh packages list
@@ -302,6 +327,8 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
                   newErrors.title = validationErr;
                } else if (validationErr.toLowerCase().includes('description')) {
                   newErrors.description = validationErr;
+               } else if (validationErr.toLowerCase().includes('sequence')) {
+                  newErrors.sequence = validationErr;
                }
             });
 
@@ -309,6 +336,13 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
             if (Object.keys(newErrors).length > 0) {
                setErrors(newErrors);
             }
+         }
+
+         if (errorData?.code && String(errorData.code).toLowerCase().includes('sequence')) {
+            setErrors(prev => ({
+               ...prev,
+               sequence: errorData?.message || 'Failed to update sequence',
+            }));
          }
 
          // Display error message - only show toast once with main message
@@ -422,7 +456,38 @@ const PackageFormDialog = ({ open, onClose, packageData = null, onSuccess }) => 
                   </div>
 
                   {/* Duration and Price */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     {isEditMode && (
+                        <div className="space-y-2 sm:col-span-2">
+                           <Label htmlFor="sequence">
+                              Display Sequence
+                           </Label>
+                           <Input
+                              id="sequence"
+                              name="sequence"
+                              type="number"
+                              min={1}
+                              max={maxEditableSequence || undefined}
+                              value={formData.sequence}
+                              onChange={handleChange}
+                              placeholder="e.g., 2"
+                              className={errors.sequence ? 'border-red-500 focus:ring-red-500' : ''}
+                              aria-invalid={!!errors.sequence}
+                              aria-describedby={errors.sequence ? 'sequence-error' : 'sequence-help'}
+                           />
+                           {errors.sequence ? (
+                              <p id="sequence-error" className="text-sm text-red-600 font-medium flex items-center gap-1">
+                                 <span>!</span> {errors.sequence}
+                              </p>
+                           ) : (
+                              <p id="sequence-help" className="text-xs text-gray-500">
+                                 1 is top priority. Updating sequence swaps with the package currently at that position.
+                                 {maxEditableSequence > 0 ? ` Max: ${maxEditableSequence}.` : ''}
+                              </p>
+                           )}
+                        </div>
+                     )}
+
                      <div className="space-y-2">
                         <Label htmlFor="duration">
                            Duration

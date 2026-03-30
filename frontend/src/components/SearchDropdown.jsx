@@ -44,6 +44,16 @@ export default function SearchDropdown() {
    const containerRef = useRef(null);
    const navigate = useNavigate();
 
+   const resetSearchState = useCallback(() => {
+      setSearchQuery("");
+      setDebouncedSearch("");
+   }, []);
+
+   const closeDropdown = useCallback(() => {
+      setOpen(false);
+      resetSearchState();
+   }, [resetSearchState]);
+
    // Handle category change and navigation
    const handleCategoryChange = (category) => {
       setSelectedCategory(category);
@@ -59,33 +69,25 @@ export default function SearchDropdown() {
       if (!open) return;
       const handleClickOutside = (e) => {
          if (containerRef.current && !containerRef.current.contains(e.target)) {
-            setOpen(false);
+            closeDropdown();
          }
       };
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
-   }, [open]);
+   }, [open, closeDropdown]);
 
    // ── Close on Escape key ──
    useEffect(() => {
       if (!open) return;
       const handleEsc = (e) => {
          if (e.key === "Escape") {
-            setOpen(false);
+            closeDropdown();
             inputRef.current?.blur();
          }
       };
       document.addEventListener("keydown", handleEsc);
       return () => document.removeEventListener("keydown", handleEsc);
-   }, [open]);
-
-   // ── Reset search when dropdown closes ──
-   useEffect(() => {
-      if (!open) {
-         setSearchQuery("");
-         setDebouncedSearch("");
-      }
-   }, [open]);
+   }, [open, closeDropdown]);
 
    // ── Debounce search (400ms) ──
    useEffect(() => {
@@ -112,16 +114,20 @@ export default function SearchDropdown() {
    // Only fetch when dropdown is open
    const { data, isLoading, isFetching } = usePackages(queryParams, { enabled: open });
    const searchResults = (data?.data?.packages || []).slice(0, 6);
-   const totalPackages = data?.data?.pagination?.totalPackages || 0;
+   const totalPackages =
+      data?.data?.pagination?.totalPackages ??
+      data?.data?.pagination?.deliveredCount ??
+      searchResults.length;
+   const hasExactTotal = Number.isInteger(data?.data?.pagination?.totalPackages);
    const isSearching = searchQuery !== debouncedSearch;
 
    // ── Navigate to package detail ──
    const handlePackageClick = useCallback(
       (pkgId) => {
-         setOpen(false);
+         closeDropdown();
          navigate(`/packages/${pkgId}`);
       },
-      [navigate]
+      [navigate, closeDropdown]
    );
 
    // ── Navigate to packages page with search ──
@@ -129,9 +135,9 @@ export default function SearchDropdown() {
       const params = new URLSearchParams();
       if (searchQuery.trim()) params.set("search", searchQuery.trim());
       const qs = params.toString();
-      setOpen(false);
+      closeDropdown();
       navigate(`/packages${qs ? `?${qs}` : ""}`);
-   }, [searchQuery, navigate]);
+   }, [searchQuery, navigate, closeDropdown]);
 
    // ── Enter → view all ──
    const handleKeyDown = (e) => {
@@ -271,8 +277,9 @@ export default function SearchDropdown() {
                         {/* Result count */}
                         <div className="px-3 pb-2 flex items-center justify-between">
                            <p className="text-xs text-white/50">
-                              {totalPackages}{" "}
-                              {totalPackages === 1 ? "package" : "packages"} found
+                              {hasExactTotal ? totalPackages : searchResults.length}{" "}
+                              {(hasExactTotal ? totalPackages : searchResults.length) === 1 ? "package" : "packages"}
+                              {hasExactTotal ? " found" : " shown"}
                               {debouncedSearch && (
                                  <span>
                                     {" "}for &ldquo;{debouncedSearch}&rdquo;

@@ -17,20 +17,28 @@ export default function SearchDialog({ open, onOpenChange }) {
    const inputRef = useRef(null);
    const navigate = useNavigate();
 
-   // Reset state when dialog closes
-   useEffect(() => {
-      if (!open) {
-         setSearchQuery("");
-         setDebouncedSearch("");
-         setPage(1);
-      }
-   }, [open]);
+   const resetSearchState = useCallback(() => {
+      setSearchQuery("");
+      setDebouncedSearch("");
+      setPage(1);
+   }, []);
+
+   const handleDialogOpenChange = useCallback(
+      (nextOpen) => {
+         if (!nextOpen) {
+            resetSearchState();
+         }
+         onOpenChange(nextOpen);
+      },
+      [onOpenChange, resetSearchState]
+   );
 
    // Auto-focus input when dialog opens (via Radix onOpenAutoFocus)
    const handleOpenAutoFocus = useCallback((e) => {
       e.preventDefault(); // prevent Radix default focus
+      resetSearchState();
       inputRef.current?.focus();
-   }, []);
+   }, [resetSearchState]);
 
    // Debounce search query (400ms)
    useEffect(() => {
@@ -67,6 +75,11 @@ export default function SearchDialog({ open, onOpenChange }) {
       hasNextPage: false,
       hasPrevPage: false,
    };
+   const totalResults =
+      pagination?.totalPackages ??
+      pagination?.deliveredCount ??
+      searchResults.length;
+   const hasExactTotal = Number.isInteger(pagination?.totalPackages);
    const isSearching = searchQuery !== debouncedSearch;
 
    // Navigate to a package detail
@@ -96,7 +109,7 @@ export default function SearchDialog({ open, onOpenChange }) {
    };
 
    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
          <DialogContent
             onOpenAutoFocus={handleOpenAutoFocus}
             className="sm:max-w-2xl md:max-w-3xl max-h-[90vh] p-0 gap-0 overflow-hidden rounded-2xl border-green-200 dark:border-green-800 bg-white dark:bg-neutral-950 shadow-2xl"
@@ -155,8 +168,9 @@ export default function SearchDialog({ open, onOpenChange }) {
                      {/* Result count */}
                      <div className="px-3 pb-2 flex items-center justify-between">
                         <p className="text-xs text-muted-foreground">
-                           {pagination.totalPackages}{" "}
-                           {pagination.totalPackages === 1 ? "package" : "packages"} found
+                           {hasExactTotal ? totalResults : searchResults.length}{" "}
+                           {(hasExactTotal ? totalResults : searchResults.length) === 1 ? "package" : "packages"}
+                           {hasExactTotal ? " found" : " shown"}
                            {debouncedSearch && (
                               <span>
                                  {" "}for &ldquo;{debouncedSearch}&rdquo;

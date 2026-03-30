@@ -11,8 +11,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import { ExportButton } from '@/components/admin';
 
 /**
@@ -33,6 +31,7 @@ const PackageTable = ({
    // Export columns configuration
    const exportColumns = [
       { header: 'Package ID', key: 'packageId', width: 15, accessor: (row) => row._id?.slice(-6) || 'N/A' },
+      { header: 'Sequence', key: 'sequence', width: 12, accessor: (row) => row.sequence ?? 'N/A' },
       { header: 'Title', key: 'title', width: 30, accessor: (row) => row.title || 'Untitled' },
       { header: 'Category', key: 'category', width: 20, accessor: (row) => row.category || 'Uncategorized' },
       { header: 'Duration', key: 'duration', width: 12, accessor: (row) => row.duration || 'N/A' },
@@ -70,6 +69,7 @@ const PackageTable = ({
                            aria-label="Select all packages"
                         />
                      </TableHead>
+                     <TableHead className="w-24">Sequence</TableHead>
                      <TableHead className="w-[250px]">Package</TableHead>
                      <TableHead>Category</TableHead>
                      <TableHead>Duration</TableHead>
@@ -87,6 +87,9 @@ const PackageTable = ({
                               onCheckedChange={() => onSelectChange?.(pkg._id)}
                               aria-label={`Select ${pkg.title}`}
                            />
+                        </TableCell>
+                        <TableCell>
+                           <Badge variant="outline">#{pkg.sequence ?? 'N/A'}</Badge>
                         </TableCell>
                         <TableCell className="font-medium">
                            <div className="flex items-center gap-3">
@@ -169,6 +172,10 @@ const PackageTable = ({
                      <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">Category</span>
                         <Badge variant="secondary" className="text-xs">{pkg.category || 'Uncategorized'}</Badge>
+                     </div>
+                     <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Sequence</span>
+                        <span className="text-sm font-medium">#{pkg.sequence ?? 'N/A'}</span>
                      </div>
                      <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">Duration</span>

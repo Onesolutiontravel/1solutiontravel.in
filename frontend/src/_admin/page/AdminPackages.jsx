@@ -27,8 +27,8 @@ const AdminPackages = () => {
    const [category, setCategory] = useState('');
    const [startDate, setStartDate] = useState(null); // Changed to null for Date object
    const [endDate, setEndDate] = useState(null); // Changed to null for Date object
-   const [sortBy, setSortBy] = useState('createdAt');
-   const [sortOrder, setSortOrder] = useState('desc');
+   const [sortBy, setSortBy] = useState('sequence');
+   const [sortOrder, setSortOrder] = useState('asc');
    const [page, setPage] = useState(1);
    const [limit] = useState(10);
    const [dialogOpen, setDialogOpen] = useState(false);
@@ -65,7 +65,7 @@ const AdminPackages = () => {
    });
 
    // Delete package mutation
-   const { mutate: deleteMutate, isPending: isDeleting } = useAdminDeletePackage({
+   const { mutate: deleteMutate } = useAdminDeletePackage({
       onSuccess: (data) => {
          toast.success(data?.message || 'Package deleted successfully');
          fetchPackages();
@@ -168,8 +168,8 @@ const AdminPackages = () => {
       setCategory('');
       setStartDate(null); // Changed to null
       setEndDate(null); // Changed to null
-      setSortBy('createdAt');
-      setSortOrder('desc');
+      setSortBy('sequence');
+      setSortOrder('asc');
       setPage(1);
       setSelectedIds([]); // Clear selection when resetting
    };
@@ -189,6 +189,7 @@ const AdminPackages = () => {
    // Export columns configuration for the ExportButton
    const exportColumns = [
       { header: 'Package ID', key: '_id', width: 25 },
+      { header: 'Sequence', key: 'sequence', width: 12 },
       { header: 'Title', key: 'title', width: 30 },
       { header: 'Category', key: 'category', width: 20 },
       { header: 'Duration', key: 'duration', width: 12 },
@@ -373,6 +374,7 @@ const AdminPackages = () => {
             open={dialogOpen}
             onClose={handleCloseDialog}
             packageData={selectedPackage}
+            totalPackages={totalPackages}
             onSuccess={handlePackageSuccess}
          />
 
@@ -423,8 +425,8 @@ const AdminPackages = () => {
                                  key={idx}
                                  onClick={() => setViewImageIndex(idx)}
                                  className={`flex-shrink-0 w-16 h-16 rounded-md overflow-hidden border-2 transition-all ${idx === viewImageIndex
-                                       ? 'border-blue-500 ring-1 ring-blue-500'
-                                       : 'border-transparent opacity-60 hover:opacity-100'
+                                    ? 'border-blue-500 ring-1 ring-blue-500'
+                                    : 'border-transparent opacity-60 hover:opacity-100'
                                     }`}
                               >
                                  <img src={img} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />

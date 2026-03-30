@@ -1,12 +1,26 @@
 import Package from '../models/package.model.js';
-import { extractPublicId, deleteImageFromCloudinary, deleteMultipleImagesFromCloudinary } from '../config/cloudinary.js';
+import { extractPublicId, deleteMultipleImagesFromCloudinary } from '../config/cloudinary.js';
+import {
+   updatePackageSequence,
+   updatePackageWithSequenceAndData,
+} from '../utils/packageSequence.js';
+import { buildPackageSearchFilter } from '../utils/packageSearch.js';
 
 // @desc    Create a new package
 // @route   POST /api/admin/packages
 // @access  Private (Admin)
 export const createPackage = async (req, res) => {
    try {
-      const { title, category, duration, highlights, startingPrice, description, images } = req.body;
+      const {
+         title,
+         category,
+         duration,
+         highlights,
+         startingPrice,
+         description,
+         images,
+         sequence,
+      } = req.body;
 
       // Validate required fields (only title and description are mandatory)
       if (!title || !description) {
@@ -29,8 +43,36 @@ export const createPackage = async (req, res) => {
          }
       }
 
+      let normalizedSequence;
+      if (sequence !== undefined && sequence !== null && sequence !== '') {
+         normalizedSequence = Number(sequence);
+
+         if (!Number.isInteger(normalizedSequence) || normalizedSequence < 1) {
+            return res.status(400).json({
+               success: false,
+               message: 'Sequence must be a positive integer greater than or equal to 1',
+            });
+         }
+
+         const maxSequenceDoc = await Package.findOne({})
+            .sort({ sequence: -1 })
+            .select('sequence')
+            .lean();
+
+         const maxAllowedSequence = Number.isInteger(maxSequenceDoc?.sequence)
+            ? maxSequenceDoc.sequence + 1
+            : 1;
+
+         if (normalizedSequence > maxAllowedSequence) {
+            return res.status(400).json({
+               success: false,
+               message: `Sequence cannot exceed ${maxAllowedSequence} when creating a package`,
+            });
+         }
+      }
+
       // Create new package
-      const newPackage = new Package({
+      const packagePayload = {
          title,
          category,
          duration,
@@ -39,7 +81,13 @@ export const createPackage = async (req, res) => {
          description,
          images: images || [],
          publicIds: publicIds,
-      });
+      };
+
+      if (normalizedSequence !== undefined) {
+         packagePayload.sequence = normalizedSequence;
+      }
+
+      const newPackage = new Package(packagePayload);
 
       // Save to database
       await newPackage.save();
@@ -52,6 +100,13 @@ export const createPackage = async (req, res) => {
 
    } catch (error) {
       console.error('Create package error:', error);
+
+      if (error.code === 11000 && error.keyPattern?.sequence) {
+         return res.status(409).json({
+            success: false,
+            message: 'Sequence is already in use. Please choose a different sequence number.',
+         });
+      }
 
       // Handle validation errors
       if (error.name === 'ValidationError') {
@@ -83,10 +138,10 @@ export const getAllPackages = async (req, res) => {
          search,
          startDate,
          endDate,
+         sortBy = 'sequence',
+         sortOrder = 'asc',
          page = 1,
-         limit = 10,
-         sortBy = 'createdAt',
-         sortOrder = 'desc'
+         limit = 10
       } = req.query;
 
       // Build filter query
@@ -119,21 +174,32 @@ export const getAllPackages = async (req, res) => {
          }
       }
 
-      if (search) {
-         filter.$or = [
-            { title: { $regex: search, $options: 'i' } },
-            { description: { $regex: search, $options: 'i' } },
-         ];
+      const { searchFilter } = buildPackageSearchFilter(search);
+      if (searchFilter) {
+         filter.$and = [...(filter.$and || []), searchFilter];
       }
 
       // Calculate pagination
-      const pageNum = parseInt(page);
-      const limitNum = parseInt(limit);
+      const pageNum = Number.parseInt(page, 10);
+      const limitNum = Number.parseInt(limit, 10);
       const skip = (pageNum - 1) * limitNum;
 
-      // Sort order
-      const sort = {};
-      sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
+      const allowedSortFields = new Set(['sequence', 'createdAt', 'title', 'startingPrice', 'category']);
+      const normalizedSortBy = allowedSortFields.has(sortBy) ? sortBy : 'sequence';
+      const normalizedSortOrder = sortOrder === 'desc' ? -1 : 1;
+
+      // Always keep a deterministic fallback order for stable pagination.
+      const sort = {
+         [normalizedSortBy]: normalizedSortOrder,
+      };
+
+      if (normalizedSortBy !== 'sequence') {
+         sort.sequence = 1;
+      }
+
+      if (normalizedSortBy !== 'createdAt') {
+         sort.createdAt = -1;
+      }
 
       // Execute query with pagination
       const [packages, totalPackages] = await Promise.all([
@@ -153,6 +219,8 @@ export const getAllPackages = async (req, res) => {
          totalPackages,
          currentPage: pageNum,
          totalPages,
+         sortBy: normalizedSortBy,
+         sortOrder: normalizedSortOrder === 1 ? 'asc' : 'desc',
          packages: packages.map(pkg => pkg.toJSON()),
       });
 
@@ -212,7 +280,7 @@ export const getPackageById = async (req, res) => {
 export const updatePackage = async (req, res) => {
    try {
       const { id } = req.params;
-      const updateData = req.body;
+      const updateData = { ...req.body };
 
       // Validate ID format
       if (!id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -222,14 +290,11 @@ export const updatePackage = async (req, res) => {
          });
       }
 
-      // Check if package exists
-      const existingPackage = await Package.findById(id);
+      const hasSequenceUpdate = Object.prototype.hasOwnProperty.call(updateData, 'sequence');
+      const sequenceValue = hasSequenceUpdate ? updateData.sequence : undefined;
 
-      if (!existingPackage) {
-         return res.status(404).json({
-            success: false,
-            message: 'Package not found',
-         });
+      if (hasSequenceUpdate) {
+         delete updateData.sequence;
       }
 
       // If images are being updated, extract publicIds
@@ -244,6 +309,45 @@ export const updatePackage = async (req, res) => {
             }
          }
          updateData.publicIds = publicIds;
+      }
+
+      const hasNonSequenceUpdates = Object.keys(updateData).length > 0;
+
+      if (!hasSequenceUpdate && !hasNonSequenceUpdates) {
+         return res.status(400).json({
+            success: false,
+            message: 'No valid fields provided for update',
+         });
+      }
+
+      if (hasSequenceUpdate) {
+         const updateResult = hasNonSequenceUpdates
+            ? await updatePackageWithSequenceAndData(id, sequenceValue, updateData)
+            : await updatePackageSequence(id, sequenceValue);
+
+         return res.status(200).json({
+            success: true,
+            message: updateResult?.swapped
+               ? (hasNonSequenceUpdates
+                  ? 'Package updated successfully and sequence swapped'
+                  : 'Package sequence swapped successfully')
+               : (hasNonSequenceUpdates
+                  ? 'Package updated successfully'
+                  : 'Package sequence updated successfully'),
+            package: updateResult.package?.toJSON(),
+            sequenceSwapped: Boolean(updateResult?.swapped),
+            previousSequence: updateResult?.previousSequence,
+            newSequence: updateResult?.newSequence,
+         });
+      }
+
+      // Check if package exists (sequence service already validates this path when used)
+      const existingPackage = await Package.findById(id).select('_id');
+      if (!existingPackage) {
+         return res.status(404).json({
+            success: false,
+            message: 'Package not found',
+         });
       }
 
       // Update package with new data
@@ -264,6 +368,21 @@ export const updatePackage = async (req, res) => {
 
    } catch (error) {
       console.error('Update package error:', error);
+
+      if (error.statusCode) {
+         return res.status(error.statusCode).json({
+            success: false,
+            message: error.message,
+            code: error.code,
+         });
+      }
+
+      if (error.code === 11000 && error.keyPattern?.sequence) {
+         return res.status(409).json({
+            success: false,
+            message: 'Sequence is already in use. Please retry your request.',
+         });
+      }
 
       // Handle validation errors
       if (error.name === 'ValidationError') {
@@ -419,10 +538,8 @@ export const getPublicPackages = async (req, res) => {
          minPrice,
          maxPrice,
          search,
-         page = 1,
-         limit = 12,
-         sortBy = 'createdAt',
-         sortOrder = 'desc'
+         cursor,
+         limit = 12
       } = req.query;
 
       // Build filter query
@@ -440,59 +557,73 @@ export const getPublicPackages = async (req, res) => {
          if (maxPrice) filter.startingPrice.$lte = Number(maxPrice);
       }
 
-      // Search filter (title, description, highlights)
-      if (search) {
-         filter.$or = [
-            { title: { $regex: search, $options: 'i' } },
-            { description: { $regex: search, $options: 'i' } },
-            { highlights: { $regex: search, $options: 'i' } },
-         ];
+      // Search filter (exact phrase first, then all-token match)
+      const { normalizedSearch, searchFilter } = buildPackageSearchFilter(search);
+      if (searchFilter) {
+         filter.$and = [...(filter.$and || []), searchFilter];
       }
 
-      // Calculate pagination
-      const pageNum = parseInt(page);
-      const limitNum = parseInt(limit);
-      const skip = (pageNum - 1) * limitNum;
+      const limitNum = Number.parseInt(limit, 10);
+      const normalizedLimit = Number.isInteger(limitNum)
+         ? Math.min(Math.max(limitNum, 1), 50)
+         : 12;
 
-      // Sort order
-      const sort = {};
-      sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
+      let normalizedCursor = null;
+      if (cursor !== undefined && cursor !== null && cursor !== '') {
+         const parsedCursor = Number.parseInt(cursor, 10);
 
-      // Execute query with pagination
-      const [packages, totalPackages] = await Promise.all([
-         Package.find(filter)
-            .select('-__v') // Exclude version key
-            .sort(sort)
-            .skip(skip)
-            .limit(limitNum)
-            .lean(), // Use lean for better performance
-         Package.countDocuments(filter),
-      ]);
+         if (!Number.isInteger(parsedCursor) || parsedCursor < 0) {
+            return res.status(400).json({
+               success: false,
+               message: 'Cursor must be a non-negative integer',
+            });
+         }
 
-      // Calculate pagination info
-      const totalPages = Math.ceil(totalPackages / limitNum);
-      const hasNextPage = pageNum < totalPages;
-      const hasPrevPage = pageNum > 1;
+         normalizedCursor = parsedCursor;
+         filter.sequence = {
+            ...(filter.sequence || {}),
+            $gt: normalizedCursor,
+         };
+      }
+
+      // Always return packages in deterministic sequence order for frontend display.
+      const sort = { sequence: 1, createdAt: -1 };
+
+      // Cursor pagination: request one extra document to detect whether another page exists.
+      const fetchedPackages = await Package.find(filter)
+         .select('-__v')
+         .sort(sort)
+         .limit(normalizedLimit + 1)
+         .lean();
+
+      const hasNextPage = fetchedPackages.length > normalizedLimit;
+      const packages = hasNextPage
+         ? fetchedPackages.slice(0, normalizedLimit)
+         : fetchedPackages;
+      const nextCursor = hasNextPage && packages.length > 0
+         ? packages[packages.length - 1].sequence
+         : null;
 
       res.status(200).json({
          success: true,
          data: {
             packages,
             pagination: {
-               currentPage: pageNum,
-               totalPages,
-               totalPackages,
-               packagesPerPage: limitNum,
+               mode: 'cursor',
+               cursor: normalizedCursor,
+               nextCursor,
+               packagesPerPage: normalizedLimit,
+               deliveredCount: packages.length,
                hasNextPage,
-               hasPrevPage,
+               hasPrevPage: normalizedCursor !== null,
             },
             filters: {
                category: category || 'All',
                minPrice: minPrice ? Number(minPrice) : null,
                maxPrice: maxPrice ? Number(maxPrice) : null,
-               search: search || null,
-               sortBy,
-               sortOrder,
+               search: normalizedSearch || null,
+               sortBy: 'sequence',
+               sortOrder: 'asc',
             },
          },
       });

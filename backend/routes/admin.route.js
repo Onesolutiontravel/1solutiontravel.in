@@ -82,6 +82,7 @@ router.post('/packages', isAuthenticatedAdmin, createPackage);
 router.post('/packages/bulk-delete', isAuthenticatedAdmin, bulkDeletePackages);
 router.get('/packages', isAuthenticatedAdmin, getAllPackages);
 router.get('/packages/:id', isAuthenticatedAdmin, getPackageById);
+router.patch('/packages/:id', isAuthenticatedAdmin, updatePackage);
 router.put('/packages/:id', isAuthenticatedAdmin, updatePackage);
 router.delete('/packages/:id', isAuthenticatedAdmin, deletePackage);
 

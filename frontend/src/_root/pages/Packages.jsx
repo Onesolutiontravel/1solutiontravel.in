@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Loader2, Compass } from 'lucide-react';
 import { PACKAGE_CATEGORIES } from '@/constants/mockPackages';
-import { usePackages } from '@/hooks';
+import { useInfinitePackages } from '@/hooks';
 import EnquiryForm from '@/components/EnquiryForm';
 import PackageCard from '@/components/PackageCard';
 import PhoneSubmitDialog from '@/components/marketing/PhoneSubmitDialog';
@@ -12,54 +12,44 @@ import { PAGE_SEO } from '@/utils/seo';
 
 const Packages = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [page, setPage] = useState(1);
+  const initialCategory = searchParams.get('category');
+  const initialSearch = searchParams.get('search')?.trim() || '';
+  const [selectedCategory, setSelectedCategory] = useState(
+    initialCategory && PACKAGE_CATEGORIES.includes(initialCategory) ? initialCategory : 'All'
+  );
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const loadMoreRef = useRef(null);
 
-  // Read URL parameters on mount and sync with state
-  useEffect(() => {
-    const categoryParam = searchParams.get('category');
-    const searchParam = searchParams.get('search');
-
-    if (categoryParam && PACKAGE_CATEGORIES.includes(categoryParam)) {
-      setSelectedCategory(categoryParam);
-    }
-
-    if (searchParam) {
-      setSearchQuery(searchParam);
-      setDebouncedSearch(searchParam);
-    }
-  }, []);
-
-  // Debounce search query and update URL
+  // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setPage(1); // Reset to first page when search changes
-
-      // Update URL parameters
-      const params = new URLSearchParams();
-      if (searchQuery.trim()) {
-        params.set('search', searchQuery.trim());
-      }
-      if (selectedCategory && selectedCategory !== 'All') {
-        params.set('category', selectedCategory);
-      }
-      setSearchParams(params, { replace: true });
+      setDebouncedSearch(searchQuery.trim());
     }, 500); // 500ms delay
 
     return () => clearTimeout(timer);
-  }, [searchQuery, selectedCategory, setSearchParams]);
+  }, [searchQuery]);
 
-  // Build query parameters
-  const queryParams = useMemo(() => {
+  // Sync URL parameters with current filters
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (debouncedSearch) {
+      params.set('search', debouncedSearch);
+    }
+
+    if (selectedCategory && selectedCategory !== 'All') {
+      params.set('category', selectedCategory);
+    }
+
+    setSearchParams(params, { replace: true });
+  }, [debouncedSearch, selectedCategory, setSearchParams]);
+
+  // Build base query parameters
+  const baseQueryParams = useMemo(() => {
     const params = {
-      page,
       limit: 12,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
     };
 
     if (selectedCategory && selectedCategory !== 'All') {
@@ -71,20 +61,53 @@ const Packages = () => {
     }
 
     return params;
-  }, [selectedCategory, debouncedSearch, page]);
+  }, [selectedCategory, debouncedSearch]);
 
-  // Fetch packages using React Query
-  const { data, isLoading, isError, error, isFetching } = usePackages(queryParams);
+  // Fetch packages using infinite React Query
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfinitePackages(baseQueryParams);
+
+  useEffect(() => {
+    const observerTarget = loadMoreRef.current;
+
+    if (!observerTarget || !hasNextPage) {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const firstEntry = entries[0];
+
+        if (firstEntry.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        root: null,
+        rootMargin: '300px 0px',
+        threshold: 0.1,
+      }
+    );
+
+    observer.observe(observerTarget);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   // Extract packages and pagination from response
-  const packages = data?.data?.packages || [];
-  const pagination = data?.data?.pagination || {
-    currentPage: 1,
-    totalPages: 1,
-    totalPackages: 0,
-    hasNextPage: false,
-    hasPrevPage: false,
-  };
+  const pages = data?.pages || [];
+  const packages = pages.flatMap((pageData) => pageData?.data?.packages || []);
+  const loadedCount = packages.length;
 
   // Check if user is currently searching/filtering
   const isSearching = searchQuery !== debouncedSearch;
@@ -150,17 +173,6 @@ const Packages = () => {
                 key={category}
                 onClick={() => {
                   setSelectedCategory(category);
-                  setPage(1); // Reset to first page when category changes
-
-                  // Update URL parameters
-                  const params = new URLSearchParams();
-                  if (category !== 'All') {
-                    params.set('category', category);
-                  }
-                  if (searchQuery.trim()) {
-                    params.set('search', searchQuery.trim());
-                  }
-                  setSearchParams(params, { replace: true });
                 }}
                 className={`px-4 py-2 text-sm rounded-full font-medium whitespace-nowrap transition-all ${selectedCategory === category
                   ? 'bg-primary text-white dark:bg-white dark:text-black shadow-lg scale-105'
@@ -209,26 +221,21 @@ const Packages = () => {
               ))}
             </div>
 
-            {/* Pagination */}
-            {pagination.totalPages > 1 && (
-              <div className='flex justify-center items-center gap-4 mt-12'>
-                <button
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  disabled={!pagination.hasPrevPage}
-                  className='px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors'
-                >
-                  Previous
-                </button>
-                <span className='text-sm text-muted-foreground'>
-                  Page {pagination.currentPage} of {pagination.totalPages}
-                </span>
-                <button
-                  onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
-                  disabled={!pagination.hasNextPage}
-                  className='px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors'
-                >
-                  Next
-                </button>
+            {/* Infinite Scrolling Status */}
+            <div ref={loadMoreRef} className='h-8 mt-8' />
+
+            {isFetchingNextPage && (
+              <div className='flex justify-center items-center gap-2 mt-2'>
+                <Loader2 className='w-5 h-5 animate-spin text-primary' />
+                <span className='text-sm text-muted-foreground'>Loading more packages...</span>
+              </div>
+            )}
+
+            {!hasNextPage && packages.length > 0 && (
+              <div className='text-center mt-6'>
+                <p className='text-sm text-muted-foreground'>
+                  You have reached the end. Showing {loadedCount} package{loadedCount === 1 ? '' : 's'}.
+                </p>
               </div>
             )}
           </>

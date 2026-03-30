@@ -10,7 +10,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed:admin": "node utils/seedAdmin.js",
-    "seed:payment": "node utils/seedPayment.js"
+    "seed:payment": "node utils/seedPayment.js",
+    "migrate:package-sequence": "node utils/migratePackageSequence.js",
+    "migrate:package-sequence:dry": "node utils/migratePackageSequence.js",
+    "migrate:package-sequence:apply": "node utils/migratePackageSequence.js --apply"
   },
   "author": "",
   "license": "ISC",

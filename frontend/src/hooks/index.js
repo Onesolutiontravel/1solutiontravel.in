@@ -3,7 +3,7 @@ export { usePackageSearch } from './use-travel';
 export { default as useBookingFormStorage } from './useBookingFormStorage';
 
 // Package query hooks
-export { usePackages, usePackage } from './queries/usePackages';
+export { usePackages, usePackage, useInfinitePackages } from './queries/usePackages';
 
 // Gallery query hooks (Public)
 export {
